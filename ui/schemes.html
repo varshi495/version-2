@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7ef">
+    <meta name="description" content="Explore official Indian agriculture schemes and check where to verify eligibility.">
+    <title>Government Scheme Navigator — Kisan Lens</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="schemes.js?v=2" defer></script>
+  </head>
+  <body class="scheme-page">
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Kisan Lens home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none">
+              <path d="M18 29V17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M18 20c-8 0-12-4-12-11 7 0 12 3 12 11Z" fill="currentColor" opacity=".8"/>
+              <path d="M18 17c0-7 4-11 12-11 0 7-4 11-12 11Z" fill="currentColor"/>
+              <path d="M11 30h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">kisan<span>lens</span></span>
+        </a>
+        <nav class="site-navigation" aria-label="Primary navigation">
+          <a class="site-nav-link" href="index.html" data-copy="backToCropHealth">Crop health</a>
+          <a class="site-nav-link is-current" href="schemes.html" aria-current="page" data-copy="schemeNavigatorLink">Government schemes</a>
+        </nav>
+        <div class="header-controls">
+          <div class="language-switch" role="group" aria-label="Choose language">
+            <button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button>
+            <button type="button" class="language-button" data-language="kn" aria-pressed="false">ಕನ್ನಡ</button>
+            <button type="button" class="language-button" data-language="hi" aria-pressed="false">हिन्दी</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="scheme-intro">
+          <span class="eyebrow"><span class="eyebrow-line"></span><span data-copy="eyebrow">FARMER SUPPORT</span></span>
+          <h1 data-copy="title">Government Scheme Navigator</h1>
+          <p data-copy="intro">Explore national agriculture schemes and official places to check current eligibility, application windows, and state-specific support.</p>
+        </section>
+
+        <section class="scheme-privacy" aria-label="Privacy and eligibility notice">
+          <strong data-copy="privacyTitle">Your details stay on this page</strong>
+          <p data-copy="privacyText">This guide does not ask for bank details, link bank accounts, or collect Aadhaar or identity documents. Your selections are processed in this browser only and are not saved or sent to scheme websites. Results are pointers, not an eligibility decision.</p>
+        </section>
+
+        <div class="scheme-layout">
+          <section class="panel scheme-form-panel" aria-labelledby="profile-title">
+            <div class="panel-heading">
+              <div>
+                <span class="step-label" data-copy="stepLabel">YOUR FARM PROFILE</span>
+                <h2 id="profile-title" data-copy="profileTitle">Find schemes worth checking</h2>
+              </div>
+              <span class="panel-sparkle" aria-hidden="true">✳</span>
+            </div>
+
+            <form id="scheme-form">
+              <div class="scheme-field">
+                <label for="farmer-state" data-copy="stateLabel">State or Union Territory</label>
+                <select id="farmer-state" name="state" required>
+                  <option value="Karnataka" selected>Karnataka</option>
+                </select>
+              </div>
+
+              <div class="scheme-field">
+                <label for="farmer-crop" data-copy="cropLabel">Main crop</label>
+                <select id="farmer-crop" name="crop" required>
+                  <option value="corn" data-copy="cropCorn">Corn (maize)</option>
+                  <option value="potato" data-copy="cropPotato">Potato</option>
+                  <option value="paddy" data-copy="cropPaddy">Paddy (rice)</option>
+                  <option value="tomato" data-copy="cropTomato">Tomato</option>
+                  <option value="other" data-copy="cropOther">Other crop</option>
+                </select>
+              </div>
+
+              <div class="scheme-field">
+                <label for="land-area" data-copy="landLabel">Approximate land holding (acres, optional)</label>
+                <input id="land-area" name="landArea" type="number" min="0" max="100000" step="0.1" inputmode="decimal">
+                <small data-copy="landHelp">Land size is shown for context; it does not confirm eligibility.</small>
+              </div>
+
+              <div class="scheme-field">
+                <label for="land-status" data-copy="landStatusLabel">How do you farm this land?</label>
+                <select id="land-status" name="landStatus" required>
+                  <option value="owner" data-copy="landOwner">I own or co-own cultivable land</option>
+                  <option value="tenant" data-copy="landTenant">I cultivate as a tenant or sharecropper</option>
+                  <option value="other" data-copy="landOther">Other arrangement</option>
+                  <option value="unsure" selected data-copy="landUnsure">Not sure / prefer not to say</option>
+                </select>
+              </div>
+
+              <div class="scheme-field">
+                <label for="social-category" data-copy="categoryLabel">Social category (optional)</label>
+                <select id="social-category" name="category">
+                  <option value="unspecified" selected data-copy="categoryPrefer">Prefer not to say</option>
+                  <option value="general" data-copy="categoryGeneral">General</option>
+                  <option value="obc" data-copy="categoryObc">OBC</option>
+                  <option value="sc" data-copy="categorySc">SC</option>
+                  <option value="st" data-copy="categorySt">ST</option>
+                </select>
+                <small data-copy="categoryHelp">Used only to remind you to check category-specific rules on official portals.</small>
+              </div>
+
+              <button class="primary-button" type="submit">
+                <span data-copy="findButton">Show schemes to explore</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="panel scheme-results-panel" aria-labelledby="results-title" aria-live="polite">
+            <div class="panel-heading">
+              <div>
+                <span class="step-label" data-copy="stepResults">OFFICIAL SCHEME STARTING POINTS</span>
+                <h2 id="results-title" data-copy="resultsTitle">Schemes to explore</h2>
+              </div>
+            </div>
+            <div class="scheme-results" id="scheme-results">
+              <div class="scheme-empty" data-copy="emptyResults">Choose your state and crop, then show schemes to see official starting points.</div>
+            </div>
+          </section>
+        </div>
+
+        <section class="scheme-more panel" aria-labelledby="more-schemes-title">
+          <div>
+            <span class="step-label" data-copy="officialDirectory">OFFICIAL DIRECTORY</span>
+            <h2 id="more-schemes-title" data-copy="moreTitle">Find state and category-specific schemes</h2>
+            <p data-copy="moreText">myScheme is the Government of India's scheme discovery platform. Search there for your state and profile-specific programmes; confirm all details with the scheme department before applying.</p>
+          </div>
+          <a class="scheme-external-link" href="https://www.myscheme.gov.in/" target="_blank" rel="noopener noreferrer" data-copy="openMyScheme">Open myScheme.gov.in</a>
+        </section>
+
+        <p class="scheme-footer-note" data-copy="footerNote">Scheme rules, notified crops, documents, benefits, and application dates can change. This navigator covers a small selection of national programmes and does not guarantee eligibility. Use only official government portals or your local agriculture office; never pay an unofficial agent to check a scheme.</p>
+      </main>
+    </div>
+  </body>
+</html>
