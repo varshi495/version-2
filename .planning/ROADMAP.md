@@ -19,7 +19,10 @@ Remake the custom CNN in `train_plant_diesease.ipynb` to classify leaf images ac
   1. `train/` (`36,108` images) and `valid/` (`9,027` images) load 21 inferred classes in `train_plant_diesease.ipynb`
   2. Sequential CNN includes `Rescaling(1.0 / 255)`, `BatchNormalization()`, and `Dense(units=21, activation='softmax')`
   3. Model compiles on RTX 3050 GPU with `output_shape == (None, 21)` without automatically calling `model.fit()`
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 01-01-PLAN.md — Audit and verify 21-class dataset alignment, Rescaling + BatchNormalization CNN architecture, and GPU compilation readiness in `train_plant_diesease.ipynb` without running `model.fit()`
 
 ### Phase 2: 21-Class Evaluation & Artifact Readiness
 **Goal**: Ensure post-training evaluation, visualization, confusion matrix, and saved artifacts cleanly support the 21-class outputs once the user finishes training.
@@ -34,5 +37,5 @@ Remake the custom CNN in `train_plant_diesease.ipynb` to classify leaf images ac
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 21-Class CNN Architecture & Readiness | 0/TBD | Not started | - |
+| 1. 21-Class CNN Architecture & Readiness | 0/1 | Planned | - |
 | 2. 21-Class Evaluation & Artifact Readiness | 0/TBD | Not started | - |
