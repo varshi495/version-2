@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <script src="app.js?v=11" defer></script>
+    <script src="app.js?v=14" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -31,7 +31,7 @@
           <a class="site-nav-link" href="schemes.html" data-i18n="schemeNavigatorLink">Government schemes</a>
         </nav>
         <div class="header-controls">
-          <span class="prototype-tag"><span class="status-dot"></span><span data-i18n="prototypeTag">PROTOTYPE</span></span>
+          <span class="prototype-tag" id="model-status-tag"><span class="status-dot" id="model-status-dot"></span><span id="model-status-text" data-i18n="prototypeTag">CNN LIVE</span></span>
           <div class="language-switch" role="group" aria-label="Choose language">
             <button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button>
             <button type="button" class="language-button" data-language="kn" aria-pressed="false">ಕನ್ನಡ</button>
@@ -55,9 +55,9 @@
           </div>
         </section>
 
-        <section class="prototype-banner" aria-label="Prototype limitation">
+        <section class="prototype-banner model-banner" id="model-banner" aria-label="Model status">
           <span class="banner-icon" aria-hidden="true">i</span>
-          <p><strong data-i18n="prototypeNoticeTitle">Demo mode — no AI model is connected.</strong> <span data-i18n="prototypeNoticeText">This prototype does not analyze your photo. Choose a sample condition to preview translated guidance; do not use it to make crop-treatment decisions.</span></p>
+          <p><strong id="model-banner-title" data-i18n="prototypeNoticeTitle">22-class CNN connected (trained_model.keras).</strong> <span id="model-banner-text" data-i18n="prototypeNoticeText">Upload a leaf photo to run local AI screening across Corn, Potato, Paddy, and Tomato. Predictions are screening guidance—confirm locally before treatment.</span></p>
         </section>
 
         <div class="workspace-grid">
@@ -73,10 +73,13 @@
             <div class="field-group">
               <div class="field-label-row">
                 <span class="field-label" data-i18n="cropLabel">Which crop?</span>
-                <span class="field-hint" data-i18n="cropHint">Choose one to continue</span>
+                <span class="field-hint" data-i18n="cropHint">Optional — model detects crop too</span>
               </div>
               <div class="crop-grid" id="crop-picker" role="group" aria-label="Which crop?">
-                <button class="crop-option is-selected" type="button" data-crop="corn" aria-pressed="true">
+                <button class="crop-option is-selected" type="button" data-crop="auto" aria-pressed="true">
+                  <span class="crop-emoji" aria-hidden="true">✳</span><span data-i18n="cropAuto">Auto</span><span class="crop-check" aria-hidden="true">✓</span>
+                </button>
+                <button class="crop-option" type="button" data-crop="corn" aria-pressed="false">
                   <span class="crop-emoji" aria-hidden="true">🌽</span><span data-crop-name="corn">Corn</span><span class="crop-check" aria-hidden="true">✓</span>
                 </button>
                 <button class="crop-option" type="button" data-crop="potato" aria-pressed="false">
@@ -110,40 +113,11 @@
               <p class="form-message" id="file-message" role="status" aria-live="polite"></p>
             </div>
 
-            <div class="field-group scenario-group">
-              <div class="field-label-row">
-                <label class="field-label" for="scenario-picker" data-i18n="scenarioLabel">Preview a sample advisory</label>
-                <span class="demo-only" data-i18n="demoOnly">DEMO ONLY</span>
-              </div>
-              <div class="select-wrap">
-                <select id="scenario-picker" aria-describedby="scenario-help">
-                  <option value="" data-i18n="scenarioPlaceholder">Choose a sample condition…</option>
-                </select>
-                <span class="select-chevron" aria-hidden="true">⌄</span>
-              </div>
-              <p class="field-hint scenario-help" id="scenario-help" data-i18n="scenarioHelp">This selection is not inferred from your photo.</p>
-            </div>
-
-            <div class="field-group severity-group" id="severity-group">
-              <div class="field-label-row">
-                <label class="field-label" for="symptom-extent" data-i18n="severityLabel">Estimate symptom severity (manual)</label>
-              </div>
-              <div class="select-wrap">
-                <select id="symptom-extent" aria-describedby="severity-help">
-                  <option value="low" data-i18n="severityLow">Low — a few spots on one or two leaves</option>
-                  <option value="medium" data-i18n="severityMedium">Moderate — symptoms on several leaves</option>
-                  <option value="high" data-i18n="severityHigh">High — symptoms widespread across the plant</option>
-                </select>
-                <span class="select-chevron" aria-hidden="true">⌄</span>
-              </div>
-              <p class="field-hint scenario-help" id="severity-help" data-i18n="severityDemoNote">This is your own estimate for the selected sample, not an image-based severity measurement.</p>
-            </div>
-
             <button class="primary-button" id="show-advisory" type="button" disabled>
-              <span data-i18n="showAdvisory">Show sample advisory</span>
+              <span data-i18n="showAdvisory">Analyze leaf photo</span>
               <span class="button-arrow" aria-hidden="true">↗</span>
             </button>
-            <p class="privacy-note"><span aria-hidden="true">⌑</span><span data-i18n="privacyNote">Your selected photo stays in this browser and is not uploaded.</span></p>
+            <p class="privacy-note"><span aria-hidden="true">⌑</span><span data-i18n="privacyNote">Your photo is processed locally by the CNN server and is not sent to external sites.</span></p>
           </section>
 
           <section class="panel results-panel" aria-labelledby="result-title" aria-live="polite">
@@ -162,7 +136,7 @@
                 <svg viewBox="0 0 200 160" fill="none"><path d="M100 143V75" stroke="#47734D" stroke-width="5" stroke-linecap="round"/><path d="M98 104C67 104 48 85 48 55c30 0 50 16 50 49Z" fill="#77A66F"/><path d="M102 91c0-31 18-51 49-51 0 31-19 51-49 51Z" fill="#90B980"/><path d="m100 100-42-34m43 18 42-32" stroke="#47734D" stroke-width="2.5" stroke-linecap="round"/><path d="M76 145h49" stroke="#B6C5A1" stroke-width="4" stroke-linecap="round"/><circle cx="153" cy="30" r="11" fill="#E8C977"/><path d="M43 128c-10-8-17-7-25 0m153 1c8-8 15-8 23-2" stroke="#CED9BF" stroke-width="3" stroke-linecap="round"/></svg>
               </div>
               <h3 data-i18n="emptyTitle">Your guide will grow here</h3>
-              <p data-i18n="emptyText">Choose a crop, add a photo and select a sample condition to explore the advisory experience.</p>
+              <p data-i18n="emptyText">Add a leaf photo and click Analyze leaf photo to run the 22-class CNN model.</p>
               <span class="empty-badge"><span class="status-dot"></span><span data-i18n="emptyBadge">READY WHEN YOU ARE</span></span>
             </div>
             <div class="advisory-content" id="advisory-content" hidden></div>

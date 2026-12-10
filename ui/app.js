@@ -1,31 +1,38 @@
 const translations = {
   en: {
-    prototypeTag: "PROTOTYPE",
+    prototypeTag: "CNN LIVE",
+    modelLoadingTag: "CONNECTING…",
+    modelOfflineTag: "API OFFLINE",
     eyebrow: "YOUR FIELD, A LITTLE CLOSER",
     headline: 'A healthier harvest<br><span>starts with a leaf.</span>',
-    introText: "Share a clear photo and explore crop health guidance in your language.",
+    introText: "Share a clear photo and screen for 22 crop leaf conditions in your language.",
     fieldNoteTitle: "Field note",
     fieldNoteText: "Good light helps reveal leaf details.",
-    prototypeNoticeTitle: "Demo mode — no AI model is connected.",
-    prototypeNoticeText: "This prototype does not analyze your photo. Choose a sample condition to preview translated guidance; do not use it to make crop-treatment decisions.",
+    prototypeNoticeTitle: "22-class CNN connected (trained_model.keras).",
+    prototypeNoticeText: "Upload a leaf photo to run local AI screening across Corn, Potato, Paddy, and Tomato. Predictions are screening guidance—confirm locally before treatment.",
+    modelOfflineTitle: "CNN inference server not reachable.",
+    modelOfflineText: "Start the server with Python (server.py) or Node (server.js) to analyze leaf photos.",
     stepOne: "START A CHECK",
     checkTitle: "Set up your leaf check",
     cropLabel: "Which crop?",
-    cropHint: "Choose one to continue",
+    cropAuto: "Auto",
+    cropHint: "Choose Auto or lock to one crop",
+    cropFilteredNotice: "Filtered to {selectedCrop}. Overall 22-class top match was {globalCrop} · {globalCondition} ({pct}%).",
     photoLabel: "Add a leaf photo",
     photoHint: "JPG, PNG or WebP · up to 10 MB",
     uploadTitle: 'Drop a photo here, or <span>browse</span>',
     uploadSubtext: "Choose a close-up with one leaf in focus",
-    scenarioLabel: "Preview a sample advisory",
-    demoOnly: "DEMO ONLY",
-    scenarioPlaceholder: "Choose a sample condition…",
-    scenarioHelp: "This selection is not inferred from your photo.",
-    showAdvisory: "Show sample advisory",
-    privacyNote: "Your selected photo stays in this browser and is not uploaded.",
+    scenarioLabel: "Or browse a condition guide",
+    demoOnly: "REFERENCE",
+    scenarioPlaceholder: "Choose a condition to preview…",
+    scenarioHelp: "Selecting a condition here previews its guide directly; click Analyze below to run AI on your photo.",
+    showAdvisory: "Analyze leaf photo",
+    analyzing: "Analyzing leaf photo…",
+    privacyNote: "Your photo is processed locally by the CNN server and is not sent to external sites.",
     stepTwo: "YOUR FIELD GUIDE",
     resultTitle: "Crop health guide",
     emptyTitle: "Your guide will grow here",
-    emptyText: "Choose a crop, add a photo and select a sample condition to explore the advisory experience.",
+    emptyText: "Add a leaf photo and click Analyze leaf photo to run the 22-class CNN model.",
     emptyBadge: "READY WHEN YOU ARE",
     footerNote: "Field guidance is informational. Ask a local agriculture expert before treatment.",
     footerBrand: "Made for thoughtful farming",
@@ -34,10 +41,16 @@ const translations = {
     schemeNavigatorLink: "Government schemes",
     invalidType: "Choose a JPG, PNG or WebP image.",
     tooLarge: "This image is over 10 MB. Choose a smaller photo.",
-    needPhoto: "Add a leaf photo to preview this sample advisory.",
-    needCondition: "Choose a sample condition first.",
-    sampleLabel: "SAMPLE ADVISORY · NOT A PREDICTION",
-    conditionLabel: "Example condition",
+    needPhoto: "Add a leaf photo to analyze.",
+    needCondition: "Choose a condition first.",
+    analysisFailed: "Could not analyze the photo right now. Check that the CNN server is running and try again.",
+    sampleLabel: "REFERENCE GUIDE · MANUAL PREVIEW",
+    predictionLabel: "CNN MODEL PREDICTION",
+    conditionLabel: "Predicted condition",
+    sampleConditionLabel: "Reference condition",
+    confidenceLabel: "Confidence",
+    topPredictionsTitle: "Top model matches",
+    cropAutoSwitched: "Model detected {detectedCrop} ({pct}%) and updated the crop selection from {previousCrop}.",
     symptoms: "What to look for",
     prevention: "Prevention",
     management: "What you can do",
@@ -46,12 +59,12 @@ const translations = {
     pesticideSuggestionTitle: "Pesticide names in the official use list",
     pesticideSuggestionNote: "These generic active ingredients and formulations are listed for this crop and target in the national CIB&RC use table. They are not a diagnosis or a local prescription. Check the current product label and restrictions; no dose or brand is provided.",
     pesticideMatchLabel: "Official use listed for",
-    pesticideNoMatch: "No exact crop-and-target match was verified in the official use table for this sample. Do not infer a product from a similar disease.",
+    pesticideNoMatch: "No exact crop-and-target match was verified in the official use table for this condition. Do not infer a product from a similar disease.",
     severityLabel: "Estimate symptom severity (manual)",
     severityLow: "Low — a few spots on one or two leaves",
     severityMedium: "Moderate — symptoms on several leaves",
     severityHigh: "High — symptoms widespread across the plant",
-    severityDemoNote: "This is your own estimate for the selected sample, not an image-based severity measurement.",
+    severityDemoNote: "Optional note on symptom spread for your own log; not measured from the photo.",
     severityResult: "Self-reported severity",
     severityNotApplicable: "Not applicable",
     severityLowShort: "Limited",
@@ -60,13 +73,15 @@ const translations = {
     historyLabel: "ON THIS DEVICE",
     historyTitle: "Detection history",
     historyClear: "Clear history",
-    historyEmpty: "No sample advisories saved on this device yet.",
+    historyEmpty: "No detections saved on this device yet.",
     historyStorageError: "History storage is unavailable or invalid in this browser.",
-    historySaveError: "Could not save this sample to history in this browser.",
+    historySaveError: "Could not save this detection to history in this browser.",
     historyClearError: "Could not clear the saved history.",
-    historySample: "Sample advisory · not an AI detection",
+    historySample: "Manual preview",
+    historyModelBadge: "CNN detection",
     expertNote: "Check more than one plant and compare symptoms with a local agriculture expert before taking action.",
-    healthyNote: "This is a healthy-leaf example, not an assessment of your photo. Keep monitoring the crop as it grows.",
+    healthyNote: "The CNN model predicts a healthy leaf, with no obvious disease pattern detected. Keep monitoring the crop as it grows.",
+    healthySampleNote: "This is a healthy-leaf reference guide. Keep monitoring the crop as it grows.",
     resourceLabel: "OFFICIAL RESOURCES",
     pesticideTitle: "Pesticide list and label check",
     pesticideNotice: "Any generic names shown in the treatment panel are entries in the national official use table, not a diagnosis or local prescription. Check the exact crop and target on the current label.",
@@ -87,32 +102,39 @@ const translations = {
     removePhoto: "Remove photo"
   },
   kn: {
-    prototypeTag: "ಮಾದರಿ",
+    prototypeTag: "CNN ಸಕ್ರಿಯ",
+    modelLoadingTag: "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
+    modelOfflineTag: "API ಆಫ್‌ಲೈನ್",
     eyebrow: "ನಿಮ್ಮ ಹೊಲವನ್ನು ಇನ್ನಷ್ಟು ಹತ್ತಿರದಿಂದ ನೋಡಿ",
     headline: 'ಆರೋಗ್ಯಕರ ಫಸಲು<br><span>ಒಂದು ಎಲೆಯಿಂದ ಆರಂಭ.</span>',
-    introText: "ಸ್ಪಷ್ಟವಾದ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಬೆಳೆ ಆರೋಗ್ಯ ಮಾರ್ಗದರ್ಶನವನ್ನು ನೋಡಿ.",
+    introText: "ಸ್ಪಷ್ಟವಾದ ಫೋಟೋ ಸೇರಿಸಿ, 22 ಬೆಳೆ ಎಲೆ ಸ್ಥಿತಿಗಳನ್ನು ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಪರಿಶೀಲಿಸಿ.",
     fieldNoteTitle: "ಹೊಲದ ಸೂಚನೆ",
     fieldNoteText: "ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಎಲೆಯ ವಿವರಗಳು ಸ್ಪಷ್ಟವಾಗುತ್ತವೆ.",
-    prototypeNoticeTitle: "ಡೆಮೊ ಮೋಡ್ — AI ಮಾದರಿ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ.",
-    prototypeNoticeText: "ಈ ಮಾದರಿ ನಿಮ್ಮ ಫೋಟೋವನ್ನು ವಿಶ್ಲೇಷಿಸುವುದಿಲ್ಲ. ಅನುವಾದಿತ ಮಾರ್ಗದರ್ಶನವನ್ನು ನೋಡಲು ಮಾದರಿ ಸ್ಥಿತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ; ಬೆಳೆ ಚಿಕಿತ್ಸೆಯ ನಿರ್ಧಾರಕ್ಕೆ ಇದನ್ನು ಬಳಸಬೇಡಿ.",
+    prototypeNoticeTitle: "22-ವರ್ಗದ CNN ಮಾದರಿ ಸಂಪರ್ಕಗೊಂಡಿದೆ (trained_model.keras).",
+    prototypeNoticeText: "ಮೆಕ್ಕೆಜೋಳ, ಆಲೂಗಡ್ಡೆ, ಭತ್ತ ಮತ್ತು ಟೊಮೇಟೊ ಎಲೆಗಳ ಸ್ಥಳೀಯ AI ಪರಿಶೀಲನೆಗೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಚಿಕಿತ್ಸೆಗೆ ಮುನ್ನ ಸ್ಥಳೀಯ ತಜ್ಞರಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+    modelOfflineTitle: "CNN ಸರ್ವರ್ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ.",
+    modelOfflineText: "ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲು Python (server.py) ಅಥವಾ Node (server.js) ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ.",
     stepOne: "ಪರಿಶೀಲನೆ ಆರಂಭಿಸಿ",
     checkTitle: "ಎಲೆ ಪರಿಶೀಲನೆ ಸಿದ್ಧಪಡಿಸಿ",
     cropLabel: "ಯಾವ ಬೆಳೆ?",
-    cropHint: "ಮುಂದುವರಿಯಲು ಒಂದನ್ನು ಆರಿಸಿ",
+    cropAuto: "ಸ್ವಯಂ",
+    cropHint: "ಸ್ವಯಂ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಒಂದು ಬೆಳೆ ಲಾಕ್ ಮಾಡಿ",
+    cropFilteredNotice: "{selectedCrop} ಗೆ ಫಿಲ್ಟರ್ ಮಾಡಲಾಗಿದೆ. ಒಟ್ಟಾರೆ 22-ವರ್ಗದ ಮೊದಲ ಹೊಂದಾಣಿಕೆ {globalCrop} · {globalCondition} ({pct}%) ಆಗಿತ್ತು.",
     photoLabel: "ಎಲೆಯ ಫೋಟೋ ಸೇರಿಸಿ",
     photoHint: "JPG, PNG ಅಥವಾ WebP · ಗರಿಷ್ಠ 10 MB",
     uploadTitle: 'ಇಲ್ಲಿ ಫೋಟೋ ಬಿಡಿ ಅಥವಾ <span>ಆಯ್ಕೆಮಾಡಿ</span>',
     uploadSubtext: "ಒಂದು ಎಲೆ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವ ಹತ್ತಿರದ ಚಿತ್ರವನ್ನು ಆರಿಸಿ",
-    scenarioLabel: "ಮಾದರಿ ಸಲಹೆಯನ್ನು ಪೂರ್ವವೀಕ್ಷಿಸಿ",
-    demoOnly: "ಡೆಮೊ ಮಾತ್ರ",
-    scenarioPlaceholder: "ಮಾದರಿ ಸ್ಥಿತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ…",
-    scenarioHelp: "ಈ ಆಯ್ಕೆಯನ್ನು ನಿಮ್ಮ ಫೋಟೋದಿಂದ ಗುರುತಿಸಲಾಗಿಲ್ಲ.",
-    showAdvisory: "ಮಾದರಿ ಸಲಹೆ ತೋರಿಸಿ",
-    privacyNote: "ನಿಮ್ಮ ಫೋಟೋ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ; ಅಪ್‌ಲೋಡ್ ಆಗುವುದಿಲ್ಲ.",
+    scenarioLabel: "ಅಥವಾ ಸ್ಥಿತಿ ಮಾರ್ಗದರ್ಶಿ ನೋಡಿ",
+    demoOnly: "ಉಲ್ಲೇಖ",
+    scenarioPlaceholder: "ಪೂರ್ವವೀಕ್ಷಿಸಲು ಸ್ಥಿತಿ ಆಯ್ಕೆಮಾಡಿ…",
+    scenarioHelp: "ಇಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿದರೆ ಮಾರ್ಗದರ್ಶಿ ತೋರಿಸುತ್ತದೆ; ನಿಮ್ಮ ಫೋಟೋ ಪರಿಶೀಲಿಸಲು ಕೆಳಗಿನ ವಿಶ್ಲೇಷಿಸಿ ಬಟನ್ ಒತ್ತಿರಿ.",
+    showAdvisory: "ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಿ",
+    analyzing: "ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ…",
+    privacyNote: "ನಿಮ್ಮ ಫೋಟೋ ಸ್ಥಳೀಯ CNN ಸರ್ವರ್‌ನಲ್ಲೇ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತದೆ; ಹೊರಗಿನ ಸೈಟ್‌ಗಳಿಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
     stepTwo: "ನಿಮ್ಮ ಹೊಲದ ಮಾರ್ಗದರ್ಶಿ",
     resultTitle: "ಬೆಳೆ ಆರೋಗ್ಯ ಮಾರ್ಗದರ್ಶಿ",
     emptyTitle: "ನಿಮ್ಮ ಮಾರ್ಗದರ್ಶಿ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ",
-    emptyText: "ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ, ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು ಸಲಹೆ ಅನುಭವಿಸಲು ಮಾದರಿ ಸ್ಥಿತಿಯನ್ನು ಆರಿಸಿ.",
+    emptyText: "ಎಲೆಯ ಫೋಟೋ ಸೇರಿಸಿ ಮತ್ತು 22-ವರ್ಗದ CNN ಮಾದರಿ ನಡೆಸಲು 'ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಿ' ಒತ್ತಿರಿ.",
     emptyBadge: "ನೀವು ಸಿದ್ಧರಾದಾಗ ಸಿದ್ಧ",
     footerNote: "ಇದು ಸಾಮಾನ್ಯ ಮಾಹಿತಿ ಮಾತ್ರ. ಚಿಕಿತ್ಸೆಗೂ ಮುನ್ನ ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ.",
     footerBrand: "ಜವಾಬ್ದಾರಿಯುತ ಕೃಷಿಗಾಗಿ",
@@ -121,10 +143,16 @@ const translations = {
     schemeNavigatorLink: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು",
     invalidType: "JPG, PNG ಅಥವಾ WebP ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
     tooLarge: "ಈ ಚಿತ್ರ 10 MB ಗಿಂತ ದೊಡ್ಡದಾಗಿದೆ. ಚಿಕ್ಕ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ.",
-    needPhoto: "ಮಾದರಿ ಸಲಹೆಯನ್ನು ನೋಡಲು ಎಲೆಯ ಫೋಟೋ ಸೇರಿಸಿ.",
-    needCondition: "ಮೊದಲು ಮಾದರಿ ಸ್ಥಿತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
-    sampleLabel: "ಮಾದರಿ ಸಲಹೆ · ಮುನ್ಸೂಚನೆ ಅಲ್ಲ",
-    conditionLabel: "ಉದಾಹರಣೆ ಸ್ಥಿತಿ",
+    needPhoto: "ವಿಶ್ಲೇಷಿಸಲು ಎಲೆಯ ಫೋಟೋ ಸೇರಿಸಿ.",
+    needCondition: "ಮೊದಲು ಸ್ಥಿತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    analysisFailed: "ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. CNN ಸರ್ವರ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಪರಿಶೀಲಿಸಿ.",
+    sampleLabel: "ಉಲ್ಲೇಖ ಮಾರ್ಗದರ್ಶಿ · ಕೈಯಾರೆ ಆಯ್ಕೆ",
+    predictionLabel: "CNN ಮಾದರಿ ಮುನ್ಸೂಚನೆ",
+    conditionLabel: "ಊಹಿಸಿದ ಸ್ಥಿತಿ",
+    sampleConditionLabel: "ಉಲ್ಲೇಖ ಸ್ಥಿತಿ",
+    confidenceLabel: "ವಿಶ್ವಾಸಾರ್ಹತೆ",
+    topPredictionsTitle: "ಪ್ರಮುಖ ಮಾದರಿ ಹೊಂದಾಣಿಕೆಗಳು",
+    cropAutoSwitched: "ಮಾದರಿಯು {detectedCrop} ({pct}%) ಗುರುತಿಸಿ {previousCrop} ನಿಂದ ಬೆಳೆ ಆಯ್ಕೆಯನ್ನು ನವೀಕರಿಸಿದೆ.",
     symptoms: "ಗಮನಿಸಬೇಕಾದ ಲಕ್ಷಣಗಳು",
     prevention: "ತಡೆಗಟ್ಟುವಿಕೆ",
     management: "ನೀವು ಏನು ಮಾಡಬಹುದು",
@@ -133,12 +161,12 @@ const translations = {
     pesticideSuggestionTitle: "ಅಧಿಕೃತ ಬಳಕೆ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಕೀಟನಾಶಕದ ಹೆಸರುಗಳು",
     pesticideSuggestionNote: "ಈ ಸಾಮಾನ್ಯ ಸಕ್ರಿಯ ಪದಾರ್ಥಗಳು ಮತ್ತು ರೂಪಗಳು ಈ ಬೆಳೆ ಮತ್ತು ಗುರಿಗಾಗಿ ರಾಷ್ಟ್ರೀಯ CIB&RC ಬಳಕೆ ಪಟ್ಟಿಯಲ್ಲಿ ಇವೆ. ಇವು ರೋಗನಿರ್ಣಯ ಅಥವಾ ಸ್ಥಳೀಯ ಶಿಫಾರಸು ಅಲ್ಲ. ಪ್ರಸ್ತುತ ಉತ್ಪನ್ನದ ಲೇಬಲ್ ಮತ್ತು ನಿರ್ಬಂಧಗಳನ್ನು ಪರಿಶೀಲಿಸಿ; ಪ್ರಮಾಣ ಅಥವಾ ಬ್ರ್ಯಾಂಡ್ ನೀಡಿಲ್ಲ.",
     pesticideMatchLabel: "ಅಧಿಕೃತ ಬಳಕೆ ಪಟ್ಟಿ ಹೊಂದಾಣಿಕೆ",
-    pesticideNoMatch: "ಈ ಮಾದರಿಗಾಗಿ ಅಧಿಕೃತ ಬಳಕೆ ಪಟ್ಟಿಯಲ್ಲಿ ನಿಖರ ಬೆಳೆ-ಗುರಿ ಹೊಂದಾಣಿಕೆ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ. ಹೋಲುವ ರೋಗದಿಂದ ಉತ್ಪನ್ನವನ್ನು ಊಹಿಸಬೇಡಿ.",
+    pesticideNoMatch: "ಈ ಸ್ಥಿತಿಗಾಗಿ ಅಧಿಕೃತ ಬಳಕೆ ಪಟ್ಟಿಯಲ್ಲಿ ನಿಖರ ಬೆಳೆ-ಗುರಿ ಹೊಂದಾಣಿಕೆ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ. ಹೋಲುವ ರೋಗದಿಂದ ಉತ್ಪನ್ನವನ್ನು ಊಹಿಸಬೇಡಿ.",
     severityLabel: "ರೋಗದ ತೀವ್ರತೆಯನ್ನು ಅಂದಾಜಿಸಿ (ನೀವೇ)",
     severityLow: "ಕಡಿಮೆ — ಒಂದು ಅಥವಾ ಎರಡು ಎಲೆಗಳಲ್ಲಿ ಕೆಲವು ಕಲೆಗಳು",
     severityMedium: "ಮಧ್ಯಮ — ಹಲವು ಎಲೆಗಳಲ್ಲಿ ಲಕ್ಷಣಗಳು",
     severityHigh: "ಹೆಚ್ಚು — ಗಿಡದಾದ್ಯಂತ ಲಕ್ಷಣಗಳು",
-    severityDemoNote: "ಇದು ಆಯ್ಕೆ ಮಾಡಿದ ಮಾದರಿಗಾಗಿ ನಿಮ್ಮ ಸ್ವಂತ ಅಂದಾಜು; ಫೋಟೋದಿಂದ ಅಳೆಯಲಾದ ತೀವ್ರತೆ ಅಲ್ಲ.",
+    severityDemoNote: "ಇದು ನಿಮ್ಮ ಲಾಗ್‌ಗಾಗಿ ರೋಗ ಹರಡುವಿಕೆಯ ಸ್ವಂತ ಅಂದಾಜು; ಫೋಟೋದಿಂದ ಅಳೆದದ್ದಲ್ಲ.",
     severityResult: "ನೀವೇ ವರದಿ ಮಾಡಿದ ತೀವ್ರತೆ",
     severityNotApplicable: "ಅನ್ವಯಿಸುವುದಿಲ್ಲ",
     severityLowShort: "ಸೀಮಿತ",
@@ -147,13 +175,15 @@ const translations = {
     historyLabel: "ಈ ಸಾಧನದಲ್ಲಿ",
     historyTitle: "ಪತ್ತೆಹಚ್ಚಿದ ಇತಿಹಾಸ",
     historyClear: "ಇತಿಹಾಸ ಅಳಿಸಿ",
-    historyEmpty: "ಈ ಸಾಧನದಲ್ಲಿ ಇನ್ನೂ ಮಾದರಿ ಸಲಹೆಗಳು ಉಳಿಸಿಲ್ಲ.",
+    historyEmpty: "ಈ ಸಾಧನದಲ್ಲಿ ಇನ್ನೂ ಯಾವುದೇ ಪತ್ತೆಗಳು ಉಳಿಸಿಲ್ಲ.",
     historyStorageError: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಇತಿಹಾಸ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ.",
-    historySaveError: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾದರಿ ಇತಿಹಾಸಕ್ಕೆ ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+    historySaveError: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಇತಿಹಾಸಕ್ಕೆ ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
     historyClearError: "ಉಳಿಸಿದ ಇತಿಹಾಸ ಅಳಿಸಲಾಗಲಿಲ್ಲ.",
-    historySample: "ಮಾದರಿ ಸಲಹೆ · AI ಪತ್ತೆ ಅಲ್ಲ",
+    historySample: "ಕೈಯಾರೆ ಪೂರ್ವವೀಕ್ಷಣೆ",
+    historyModelBadge: "CNN ಪತ್ತೆ",
     expertNote: "ಕ್ರಮ ಕೈಗೊಳ್ಳುವ ಮೊದಲು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಗಿಡಗಳನ್ನು ಪರಿಶೀಲಿಸಿ, ಸ್ಥಳೀಯ ಕೃಷಿ ತಜ್ಞರೊಂದಿಗೆ ಲಕ್ಷಣಗಳನ್ನು ಹೋಲಿಸಿ.",
-    healthyNote: "ಇದು ಆರೋಗ್ಯಕರ ಎಲೆಯ ಉದಾಹರಣೆ ಮಾತ್ರ; ನಿಮ್ಮ ಫೋಟೋದ ಪರಿಶೀಲನೆ ಅಲ್ಲ. ಬೆಳೆ ಬೆಳೆಯುವಾಗ ಗಮನಿಸುತ್ತಿರಿ.",
+    healthyNote: "CNN ಮಾದರಿಯು ಆರೋಗ್ಯಕರ ಎಲೆಯನ್ನು ಊಹಿಸಿದೆ; ಸ್ಪಷ್ಟ ರೋಗದ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಬೆಳೆ ಬೆಳೆಯುವಾಗ ಗಮನಿಸುತ್ತಿರಿ.",
+    healthySampleNote: "ಇದು ಆರೋಗ್ಯಕರ ಎಲೆಯ ಉಲ್ಲೇಖ ಮಾರ್ಗದರ್ಶಿ. ಬೆಳೆ ಬೆಳೆಯುವಾಗ ಗಮನಿಸುತ್ತಿರಿ.",
     resourceLabel: "ಅಧಿಕೃತ ಮೂಲಗಳು",
     pesticideTitle: "ಕೀಟನಾಶಕ ಪಟ್ಟಿ ಮತ್ತು ಲೇಬಲ್ ಪರಿಶೀಲನೆ",
     pesticideNotice: "ಚಿಕಿತ್ಸಾ ವಿಭಾಗದಲ್ಲಿರುವ ಸಾಮಾನ್ಯ ಹೆಸರುಗಳು ರಾಷ್ಟ್ರೀಯ ಅಧಿಕೃತ ಬಳಕೆ ಪಟ್ಟಿಯ ದಾಖಲೆಗಳು ಮಾತ್ರ; ಇವು ರೋಗನಿರ್ಣಯ ಅಥವಾ ಸ್ಥಳೀಯ ಶಿಫಾರಸು ಅಲ್ಲ. ಪ್ರಸ್ತುತ ಲೇಬಲ್‌ನಲ್ಲಿ ನಿಖರ ಬೆಳೆ ಮತ್ತು ಗುರಿ ಬಳಕೆ ಪರಿಶೀಲಿಸಿ.",
@@ -174,32 +204,39 @@ const translations = {
     removePhoto: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ"
   },
   hi: {
-    prototypeTag: "प्रोटोटाइप",
+    prototypeTag: "CNN लाइव",
+    modelLoadingTag: "कनेक्ट हो रहा है…",
+    modelOfflineTag: "API ऑफ़लाइन",
     eyebrow: "अपने खेत को थोड़ा और करीब से देखें",
     headline: 'बेहतर फसल की शुरुआत<br><span>एक पत्ती से होती है।</span>',
-    introText: "एक साफ़ तस्वीर चुनें और अपनी भाषा में फसल स्वास्थ्य मार्गदर्शन देखें।",
+    introText: "साफ़ तस्वीर जोड़ें और अपनी भाषा में 22 फसल पत्ती स्थितियों की जाँच करें।",
     fieldNoteTitle: "खेत की सलाह",
     fieldNoteText: "अच्छी रोशनी में पत्ती के निशान साफ़ दिखते हैं।",
-    prototypeNoticeTitle: "डेमो मोड — AI मॉडल जुड़ा नहीं है।",
-    prototypeNoticeText: "यह प्रोटोटाइप आपकी तस्वीर का विश्लेषण नहीं करता। अनुवादित मार्गदर्शन देखने के लिए नमूना स्थिति चुनें; फसल उपचार का निर्णय इससे न लें।",
+    prototypeNoticeTitle: "22-क्लास CNN मॉडल जुड़ा है (trained_model.keras)।",
+    prototypeNoticeText: "मक्का, आलू, धान और टमाटर की स्थानीय AI जाँच के लिए पत्ती की तस्वीर अपलोड करें। उपचार से पहले स्थानीय विशेषज्ञ से पुष्टि करें।",
+    modelOfflineTitle: "CNN सर्वर उपलब्ध नहीं है।",
+    modelOfflineText: "तस्वीर का विश्लेषण करने के लिए Python (server.py) या Node (server.js) सर्वर शुरू करें।",
     stepOne: "जाँच शुरू करें",
     checkTitle: "पत्ती की जाँच तैयार करें",
     cropLabel: "कौन-सी फसल?",
-    cropHint: "आगे बढ़ने के लिए चुनें",
+    cropAuto: "ऑटो",
+    cropHint: "ऑटो चुनें या किसी एक फसल पर लॉक करें",
+    cropFilteredNotice: "{selectedCrop} के लिए फ़िल्टर किया गया। सभी 22 वर्गों में शीर्ष मिलान {globalCrop} · {globalCondition} ({pct}%) था।",
     photoLabel: "पत्ती की तस्वीर जोड़ें",
     photoHint: "JPG, PNG या WebP · अधिकतम 10 MB",
     uploadTitle: 'तस्वीर यहाँ छोड़ें या <span>चुनें</span>',
     uploadSubtext: "एक पत्ती पर साफ़ फ़ोकस वाली पास की तस्वीर चुनें",
-    scenarioLabel: "नमूना सलाह देखें",
-    demoOnly: "केवल डेमो",
-    scenarioPlaceholder: "नमूना स्थिति चुनें…",
-    scenarioHelp: "यह चयन आपकी तस्वीर से पहचाना नहीं गया है।",
-    showAdvisory: "नमूना सलाह दिखाएँ",
-    privacyNote: "आपकी तस्वीर इसी ब्राउज़र में रहती है; अपलोड नहीं होती।",
+    scenarioLabel: "या स्थिति गाइड देखें",
+    demoOnly: "संदर्भ",
+    scenarioPlaceholder: "गाइड देखने के लिए स्थिति चुनें…",
+    scenarioHelp: "यहाँ चुनने पर गाइड सीधे दिखती है; अपनी तस्वीर की AI जाँच के लिए नीचे विश्लेषण बटन दबाएँ।",
+    showAdvisory: "पत्ती की तस्वीर जाँचें",
+    analyzing: "पत्ती की तस्वीर का विश्लेषण हो रहा है…",
+    privacyNote: "आपकी तस्वीर स्थानीय CNN सर्वर पर ही जाँची जाती है; बाहरी साइटों पर नहीं भेजी जाती।",
     stepTwo: "आपकी खेत मार्गदर्शिका",
     resultTitle: "फसल स्वास्थ्य मार्गदर्शिका",
     emptyTitle: "आपकी मार्गदर्शिका यहाँ दिखेगी",
-    emptyText: "फसल चुनें, तस्वीर जोड़ें और सलाह का अनुभव देखने के लिए नमूना स्थिति चुनें।",
+    emptyText: "पत्ती की तस्वीर जोड़ें और 22-क्लास CNN मॉडल चलाने के लिए 'पत्ती की तस्वीर जाँचें' दबाएँ।",
     emptyBadge: "आप तैयार हों तो हम तैयार",
     footerNote: "यह सामान्य जानकारी है। उपचार से पहले स्थानीय कृषि विशेषज्ञ से सलाह लें।",
     footerBrand: "समझदारी से खेती के लिए",
@@ -208,10 +245,16 @@ const translations = {
     schemeNavigatorLink: "सरकारी योजनाएँ",
     invalidType: "JPG, PNG या WebP तस्वीर चुनें।",
     tooLarge: "यह तस्वीर 10 MB से बड़ी है। छोटी तस्वीर चुनें।",
-    needPhoto: "नमूना सलाह देखने के लिए पत्ती की तस्वीर जोड़ें।",
-    needCondition: "पहले नमूना स्थिति चुनें।",
-    sampleLabel: "नमूना सलाह · भविष्यवाणी नहीं",
-    conditionLabel: "उदाहरण स्थिति",
+    needPhoto: "जाँचने के लिए पत्ती की तस्वीर जोड़ें।",
+    needCondition: "पहले स्थिति चुनें।",
+    analysisFailed: "तस्वीर का विश्लेषण नहीं हो सका। जाँचें कि CNN सर्वर चल रहा है या नहीं।",
+    sampleLabel: "संदर्भ गाइड · मैन्युअल चयन",
+    predictionLabel: "CNN मॉडल अनुमान",
+    conditionLabel: "अनुमानित स्थिति",
+    sampleConditionLabel: "संदर्भ स्थिति",
+    confidenceLabel: "विश्वास",
+    topPredictionsTitle: "शीर्ष मॉडल मिलान",
+    cropAutoSwitched: "मॉडल ने {detectedCrop} ({pct}%) पहचाना और फसल चयन {previousCrop} से बदल दिया।",
     symptoms: "क्या देखें",
     prevention: "बचाव",
     management: "आप क्या कर सकते हैं",
@@ -220,12 +263,12 @@ const translations = {
     pesticideSuggestionTitle: "आधिकारिक उपयोग सूची में दिए गए कीटनाशक नाम",
     pesticideSuggestionNote: "ये सामान्य सक्रिय तत्व और फॉर्मुलेशन इस फसल और लक्ष्य के लिए राष्ट्रीय CIB&RC उपयोग तालिका में सूचीबद्ध हैं। यह निदान या स्थानीय नुस्खा नहीं है। वर्तमान उत्पाद लेबल और प्रतिबंध जाँचें; मात्रा या ब्रांड नहीं दिया गया है।",
     pesticideMatchLabel: "आधिकारिक उपयोग सूची में",
-    pesticideNoMatch: "इस नमूने के लिए आधिकारिक उपयोग तालिका में फसल और लक्ष्य का सटीक मिलान सत्यापित नहीं हुआ। मिलती-जुलती बीमारी के आधार पर उत्पाद न चुनें।",
+    pesticideNoMatch: "इस स्थिति के लिए आधिकारिक उपयोग तालिका में फसल और लक्ष्य का सटीक मिलान सत्यापित नहीं हुआ। मिलती-जुलती बीमारी के आधार पर उत्पाद न चुनें।",
     severityLabel: "रोग की गंभीरता का अनुमान (स्वयं)",
     severityLow: "कम — एक या दो पत्तियों पर कुछ धब्बे",
     severityMedium: "मध्यम — कई पत्तियों पर लक्षण",
     severityHigh: "अधिक — पूरे पौधे में लक्षण फैले हुए",
-    severityDemoNote: "यह चुने गए नमूने के लिए आपका अपना अनुमान है, तस्वीर से मापी गई गंभीरता नहीं।",
+    severityDemoNote: "यह आपके लॉग के लिए आपका अपना अनुमान है, तस्वीर से मापी गई गंभीरता नहीं।",
     severityResult: "स्वयं बताई गई गंभीरता",
     severityNotApplicable: "लागू नहीं",
     severityLowShort: "सीमित",
@@ -234,13 +277,15 @@ const translations = {
     historyLabel: "इस डिवाइस पर",
     historyTitle: "पहचान का इतिहास",
     historyClear: "इतिहास मिटाएँ",
-    historyEmpty: "इस डिवाइस पर अभी तक कोई नमूना सलाह सेव नहीं है।",
+    historyEmpty: "इस डिवाइस पर अभी तक कोई पहचान सेव नहीं है।",
     historyStorageError: "इस ब्राउज़र में इतिहास स्टोरेज उपलब्ध नहीं है या डेटा अमान्य है।",
-    historySaveError: "इस ब्राउज़र में नमूना इतिहास सेव नहीं हो सका।",
+    historySaveError: "इस ब्राउज़र में इतिहास सेव नहीं हो सका।",
     historyClearError: "सेव किया गया इतिहास मिटाया नहीं जा सका।",
-    historySample: "नमूना सलाह · AI पहचान नहीं",
+    historySample: "मैन्युअल पूर्वावलोकन",
+    historyModelBadge: "CNN पहचान",
     expertNote: "कार्रवाई से पहले एक से अधिक पौधों को देखें और लक्षणों की पुष्टि स्थानीय कृषि विशेषज्ञ से करें।",
-    healthyNote: "यह स्वस्थ पत्ती का उदाहरण है, आपकी तस्वीर का आकलन नहीं। फसल की नियमित निगरानी करते रहें।",
+    healthyNote: "CNN मॉडल स्वस्थ पत्ती का अनुमान लगाता है; कोई स्पष्ट रोग लक्षण नहीं दिखे। फसल की नियमित निगरानी करते रहें।",
+    healthySampleNote: "यह स्वस्थ पत्ती की संदर्भ गाइड है। फसल की नियमित निगरानी करते रहें।",
     resourceLabel: "आधिकारिक स्रोत",
     pesticideTitle: "कीटनाशक सूची और लेबल जाँच",
     pesticideNotice: "उपचार पैनल में दिए गए सामान्य नाम राष्ट्रीय आधिकारिक उपयोग सूची के रिकॉर्ड हैं, निदान या स्थानीय नुस्खा नहीं। वर्तमान लेबल पर सही फसल और लक्ष्य जाँचें।",
@@ -273,11 +318,22 @@ const crops = {
   },
   paddy: {
     en: "Paddy", kn: "ಭತ್ತ", hi: "धान",
-    diseases: ["rice_blast", "brown_spot", "bacterial_leaf_blight", "healthy"]
+    diseases: ["bacterial_leaf_blight", "rice_blast", "brown_spot", "tungro", "healthy"]
   },
   tomato: {
     en: "Tomato", kn: "ಟೊಮೇಟೊ", hi: "टमाटर",
-    diseases: ["early_blight", "late_blight", "leaf_mold", "septoria_leaf_spot", "healthy"]
+    diseases: [
+      "bacterial_spot",
+      "early_blight",
+      "late_blight",
+      "leaf_mold",
+      "septoria_leaf_spot",
+      "spider_mites",
+      "target_spot",
+      "yellow_leaf_curl_virus",
+      "tomato_mosaic_virus",
+      "healthy"
+    ]
   }
 };
 
@@ -512,6 +568,144 @@ const conditions = {
       hi: ["ऊपरी नई पत्तियों पर नए धब्बों की निगरानी करें।", "स्थानीय कृषि विशेषज्ञ से रोग की पुष्टि करें।"]
     }
   },
+  tungro: {
+    name: { en: "Rice tungro", kn: "ಭತ್ತದ ಟುಂಗ್ರೋ ರೋಗ", hi: "धान का टुंगरो रोग" },
+    description: {
+      en: "A viral disease of rice transmitted by green leafhoppers that causes yellow-orange leaf discoloration and stunted growth.",
+      kn: "ಹಸಿರು ಎಲೆ ಜಿಗಿತಗಳಿಂದ ಹರಡುವ ಭತ್ತದ ವೈರಸ್ ರೋಗ; ಎಲೆಗಳು ಹಳದಿ-ಕಿತ್ತಳೆ ಬಣ್ಣಕ್ಕೆ ತಿರುಗಿ ಬೆಳವಣಿಗೆ ಕುಂಠಿತವಾಗುತ್ತದೆ.",
+      hi: "हरे फुदके (लीफहॉपर) से फैलने वाला धान का विषाणु रोग, जिससे पत्तियाँ पीली-नारंगी होकर पौधा बौना रह जाता है।"
+    },
+    symptoms: {
+      en: ["Yellow to yellow-orange discoloration starting from leaf tips.", "Stunted plants with reduced tillering and slightly twisted young leaves."],
+      kn: ["ಎಲೆಯ ತುದಿಯಿಂದ ಆರಂಭವಾಗುವ ಹಳದಿ ಅಥವಾ ಹಳದಿ-ಕಿತ್ತಳೆ ಬಣ್ಣ.", "ಗಿಡಗಳ ಬೆಳವಣಿಗೆ ಕುಂಠಿತಗೊಂಡು ಕವಲುಗಳು ಕಡಿಮೆಯಾಗುವುದು."],
+      hi: ["पत्ती के सिरे से शुरू होने वाला पीला या पीला-नारंगी रंग।", "पौधे छोटे रह जाना, कल्ले कम निकलना और नई पत्तियाँ मुड़ना।"]
+    },
+    prevention: {
+      en: ["Plant tungro-resistant varieties where recommended.", "Synchronize planting in the area and control weed hosts and stubbles."],
+      kn: ["ಶಿಫಾರಸು ಮಾಡಿದ ಟುಂಗ್ರೋ ನಿರೋಧಕ ತಳಿಗಳನ್ನು ಬೆಳೆಯಿರಿ.", "ಪ್ರದೇಶದಲ್ಲಿ ಒಂದೇ ಸಮಯಕ್ಕೆ ನಾಟಿ ಮಾಡಿ ಕಳೆ ಮತ್ತು ಕೂಳೆ ನಿರ್ವಹಿಸಿ."],
+      hi: ["सुझाई गई टुंगरो-रोधी किस्में लगाएँ।", "एक साथ बुवाई/रोपाई करें और खरपतवार व अवशेष हटाएँ।"]
+    },
+    management: {
+      en: ["Remove and destroy severely affected early-infected plants if advised locally.", "Consult an agriculture officer about managing green leafhopper vectors."],
+      kn: ["ಸ್ಥಳೀಯ ಸಲಹೆಯಂತೆ ಆರಂಭದಲ್ಲೇ ತೀವ್ರ ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ತೆಗೆದು ನಾಶಪಡಿಸಿ.", "ಹಸಿರು ಎಲೆ ಜಿಗಿತಗಳ ನಿಯಂತ್ರಣಕ್ಕಾಗಿ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ."],
+      hi: ["स्थानीय सलाह से शुरुआती संक्रमित पौधों को उखाड़कर नष्ट करें।", "हरे फुदके के नियंत्रण के लिए कृषि अधिकारी से सलाह लें।"]
+    }
+  },
+  bacterial_spot: {
+    name: { en: "Bacterial spot", kn: "ಬ್ಯಾಕ್ಟೀರಿಯಾ ಚುಕ್ಕೆ ರೋಗ", hi: "जीवाणु धब्बा रोग" },
+    description: {
+      en: "A bacterial disease of tomato causing small dark water-soaked spots on leaves, stems, and fruit.",
+      kn: "ಟೊಮೇಟೊ ಎಲೆ, ಕಾಂಡ ಮತ್ತು ಹಣ್ಣುಗಳ ಮೇಲೆ ಸಣ್ಣ ಕಪ್ಪು ನೀರು ತೇವಗೊಂಡ ಚುಕ್ಕೆಗಳನ್ನು ಉಂಟುಮಾಡುವ ಬ್ಯಾಕ್ಟೀರಿಯಾ ರೋಗ.",
+      hi: "टमाटर का यह जीवाणु रोग पत्तियों, तनों और फलों पर छोटे गहरे पानी से भीगे धब्बे बनाता है।"
+    },
+    symptoms: {
+      en: ["Small dark brown to black water-soaked spots on leaves.", "Surrounding tissue may turn yellow and leaves can drop prematurely."],
+      kn: ["ಎಲೆಗಳ ಮೇಲೆ ಸಣ್ಣ ಗಾಢ ಕಂದು ಅಥವಾ ಕಪ್ಪು ನೀರು ತೇವಗೊಂಡ ಚುಕ್ಕೆಗಳು.", "ಚುಕ್ಕೆಗಳ ಸುತ್ತ ಹಳದಿ ಬಣ್ಣ ಬಂದು ಎಲೆಗಳು ಬೇಗ ಉದುರಬಹುದು."],
+      hi: ["पत्तियों पर छोटे गहरे भूरे या काले पानी से भीगे धब्बे।", "धब्बों के आसपास पीलापन और पत्तियों का समय से पहले गिरना।"]
+    },
+    prevention: {
+      en: ["Use disease-free seed and healthy transplants.", "Avoid working in wet foliage and rotate away from tomato and pepper."],
+      kn: ["ರೋಗಮುಕ್ತ ಬೀಜ ಮತ್ತು ಆರೋಗ್ಯಕರ ಸಸಿಗಳನ್ನು ಬಳಸಿ.", "ಎಲೆಗಳು ಒದ್ದೆಯಾಗಿರುವಾಗ ಹೊಲದಲ್ಲಿ ಕೆಲಸ ಮಾಡಬೇಡಿ; ಬೆಳೆ ಪರಿವರ್ತನೆ ಮಾಡಿ."],
+      hi: ["रोग-मुक्त बीज और स्वस्थ पौध लें।", "गीली पत्तियों में काम करने से बचें और टमाटर/मिर्च से फसल चक्र अपनाएँ।"]
+    },
+    management: {
+      en: ["Remove heavily affected lower leaves carefully when plants are dry.", "Ask a local specialist about locally approved copper or bactericide options."],
+      kn: ["ಗಿಡಗಳು ಒಣಗಿರುವಾಗ ತೀವ್ರ ಬಾಧಿತ ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ತೆಗೆಯಿರಿ.", "ಸ್ಥಳೀಯವಾಗಿ ಅನುಮೋದಿತ ನಿಯಂತ್ರಣ ಕ್ರಮಗಳಿಗಾಗಿ ತಜ್ಞರನ್ನು ಸಂಪರ್ಕಿಸಿ."],
+      hi: ["पौधे सूखे होने पर अधिक प्रभावित निचली पत्तियाँ सावधानी से हटाएँ।", "स्थानीय रूप से स्वीकृत नियंत्रण उपायों के लिए विशेषज्ञ से पूछें।"]
+    }
+  },
+  spider_mites: {
+    name: { en: "Two-spotted spider mite", kn: "ಎರಡು-ಚುಕ್ಕೆ ಜೇಡ ನುಸಿ", hi: "दो-धब्बे वाला मकड़ी घुन" },
+    description: {
+      en: "A sap-feeding mite pest on tomato that causes fine pale stippling on leaves and webbing under hot, dry conditions.",
+      kn: "ಬಿಸಿ ಮತ್ತು ಒಣ ಹವಾಮಾನದಲ್ಲಿ ಟೊಮೇಟೊ ಎಲೆಗಳ ರಸ ಹೀರಿ ಸಣ್ಣ ಬಿಳಿ ಚುಕ್ಕೆಗಳು ಮತ್ತು ಜೇಡರ ಬಲೆ ಉಂಟುಮಾಡುವ ನುಸಿ.",
+      hi: "गर्म व सूखे मौसम में टमाटर की पत्तियों का रस चूसने वाला घुन, जिससे बारीक पीले धब्बे और जाला बनता है।"
+    },
+    symptoms: {
+      en: ["Tiny yellow or white stippled dots on the upper leaf surface.", "Fine silk webbing and tiny moving mites on the leaf underside."],
+      kn: ["ಎಲೆಯ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಸಣ್ಣ ಹಳದಿ ಅಥವಾ ಬಿಳಿ ಚುಕ್ಕೆಗಳು.", "ಎಲೆಯ ಕೆಳಭಾಗದಲ್ಲಿ ಸೂಕ್ಷ್ಮ ಬಲೆ ಮತ್ತು ಚಲಿಸುವ ಸಣ್ಣ ನುಸಿಗಳು."],
+      hi: ["पत्ती की ऊपरी सतह पर बारीक पीले या सफ़ेद बिंदु।", "निचली सतह पर हल्का जाला और चलते हुए छोटे घुन।"]
+    },
+    prevention: {
+      en: ["Monitor leaf undersides regularly during warm, dry weather.", "Avoid drought stress and unnecessary broad-spectrum sprays that harm predators."],
+      kn: ["ಬಿಸಿ ಮತ್ತು ಒಣ ಹವಾಮಾನದಲ್ಲಿ ಎಲೆಯ ಕೆಳಭಾಗವನ್ನು ನಿಯಮಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ.", "ನೀರಿನ ಕೊರತೆ ಮತ್ತು ಮಿತ್ರ ಕೀಟಗಳಿಗೆ ಹಾನಿಯಾಗುವ ಅನಗತ್ಯ ಸಿಂಪಡಣೆ ತಪ್ಪಿಸಿ."],
+      hi: ["गर्म सूखे मौसम में पत्ती के नीचे नियमित जाँच करें।", "सूखे के तनाव और मित्र कीटों को नुकसान पहुँचाने वाले अनावश्यक छिड़काव से बचें।"]
+    },
+    management: {
+      en: ["Confirm mite presence with a hand lens before choosing any spray.", "Ask your local KVK or extension worker about approved miticide options."],
+      kn: ["ಸಿಂಪಡಣೆಗೂ ಮೊದಲು ಭೂತಕನ್ನಡಿಯಿಂದ ನುಸಿ ಇರುವಿಕೆಯನ್ನು ಖಚಿತಪಡಿಸಿ.", "ಅನುಮೋದಿತ ನುಸಿ ನಾಶಕಗಳ ಬಗ್ಗೆ ಸ್ಥಳೀಯ KVK ಅಥವಾ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಕೇಳಿ."],
+      hi: ["छिड़काव से पहले लेंस से घुन की पुष्टि करें।", "स्वीकृत मकड़ीनाशी विकल्पों के लिए स्थानीय KVK या कृषि अधिकारी से पूछें।"]
+    }
+  },
+  target_spot: {
+    name: { en: "Target spot", kn: "ಟಾರ್ಗೆಟ್ ಚುಕ್ಕೆ ರೋಗ", hi: "टारगेट स्पॉट रोग" },
+    description: {
+      en: "A fungal disease of tomato causing brown necrotic leaf spots with concentric target-like rings.",
+      kn: "ಟೊಮೇಟೊ ಎಲೆಗಳ ಮೇಲೆ ಗುರಿಯಂತೆ ವೃತ್ತಾಕಾರದ ಕಂದು ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುವ ಶಿಲೀಂಧ್ರ ರೋಗ.",
+      hi: "टमाटर का यह फफूंद रोग पत्तियों पर गोल छल्लों वाले भूरे धब्बे बनाता है।"
+    },
+    symptoms: {
+      en: ["Small water-soaked spots that enlarge into brown lesions with concentric rings.", "Lesions may have yellow halos and cause yellowing or leaf drop."],
+      kn: ["ಸಣ್ಣ ನೀರು ತೇವಗೊಂಡ ಚುಕ್ಕೆಗಳು ವೃತ್ತಾಕಾರದ ಕಂದು ಗಾಯಗಳಾಗಿ ಬೆಳೆಯುತ್ತವೆ.", "ಗಾಯಗಳ ಸುತ್ತ ಹಳದಿ ವಲಯ ಕಾಣಿಸಿ ಎಲೆಗಳು ಉದುರಬಹುದು."],
+      hi: ["छोटे पानी से भीगे धब्बे बढ़कर गोल छल्लों वाले भूरे घाव बन जाते हैं।", "धब्बों के किनारे पीले हो सकते हैं और पत्तियाँ गिर सकती हैं।"]
+    },
+    prevention: {
+      en: ["Space plants for good airflow and water at the base instead of overhead.", "Remove infected crop residue and rotate with non-host crops."],
+      kn: ["ಗಾಳಿಯ ಸಂಚಾರಕ್ಕೆ ಅಂತರ ಬಿಟ್ಟು ನೆಡಿ; ಬುಡಕ್ಕೆ ನೀರು ಹಾಕಿ.", "ಸೋಂಕಿತ ಅವಶೇಷಗಳನ್ನು ತೆಗೆದು ಬೆಳೆ ಪರಿವರ್ತನೆ ಮಾಡಿ."],
+      hi: ["पौधों में हवा के लिए उचित दूरी रखें और जड़ के पास सिंचाई करें।", "संक्रमित अवशेष हटाएँ और गैर-मेज़बान फसलों से चक्र अपनाएँ।"]
+    },
+    management: {
+      en: ["Inspect lower canopy and fruit for lesions.", "Confirm diagnosis locally before selecting any registered fungicide."],
+      kn: ["ಕೆಳಗಿನ ಎಲೆಗಳು ಮತ್ತು ಹಣ್ಣುಗಳ ಮೇಲಿನ ಗಾಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.", "ನೋಂದಾಯಿತ ಶಿಲೀಂಧ್ರನಾಶಕ ಆಯ್ಕೆಗೂ ಮುನ್ನ ಸ್ಥಳೀಯವಾಗಿ ಖಚಿತಪಡಿಸಿ."],
+      hi: ["नीचे की पत्तियों और फलों पर धब्बों की जाँच करें।", "कोई भी पंजीकृत फफूंदनाशक चुनने से पहले स्थानीय पुष्टि कराएँ।"]
+    }
+  },
+  yellow_leaf_curl_virus: {
+    name: { en: "Yellow leaf curl virus", kn: "ಹಳದಿ ಎಲೆ ಸುರುಳಿ ವೈರಸ್", hi: "पीला पत्ती मरोड़ विषाणु" },
+    description: {
+      en: "A severe viral disease of tomato spread by whiteflies that causes upward leaf curling, yellowing, and stunted plants.",
+      kn: "ಬಿಳಿ ನೊಣಗಳಿಂದ ಹರಡುವ ಟೊಮೇಟೊದ ಗಂಭೀರ ವೈರಸ್ ರೋಗ; ಎಲೆಗಳು ಮೇಲ್ಮುಖವಾಗಿ ಸುರುಳಿಯಾಗಿ ಹಳದಿ ಬಣ್ಣಕ್ಕೆ ತಿರುಗುತ್ತವೆ.",
+      hi: "सफ़ेद मक्खी से फैलने वाला टमाटर का गंभीर विषाणु रोग, जिससे पत्तियाँ ऊपर मुड़कर पीली पड़ती हैं और पौधा बढ़ना रुक जाता है।"
+    },
+    symptoms: {
+      en: ["Upward curling and cupping of young leaves with yellow margins.", "Severe stunting, shortened internodes, and heavy flower drop."],
+      kn: ["ಹೊಸ ಎಲೆಗಳು ಹಳದಿ ಅಂಚಿನೊಂದಿಗೆ ಮೇಲ್ಮುಖವಾಗಿ ಸುರುಳಿಯಾಗುವುದು.", "ಗಿಡ ಬೆಳವಣಿಗೆ ಕುಂಠಿತವಾಗಿ ಹೂವುಗಳು ಉದುರುವುದು."],
+      hi: ["नई पत्तियों के किनारे पीले पड़कर ऊपर की ओर मुड़ना।", "पौधे की बढ़वार रुकना और फूल झड़ना।"]
+    },
+    prevention: {
+      en: ["Use resistant tomato hybrids and raise seedlings under insect-proof nets.", "Control whiteflies early and remove nearby weed reservoirs."],
+      kn: ["ರೋಗನಿರೋಧಕ ಟೊಮೇಟೊ ತಳಿಗಳನ್ನು ಬಳಸಿ; ಕೀಟನಿರೋಧಕ ಜಾಲರಿಯಲ್ಲಿ ಸಸಿ ಬೆಳೆಸಿ.", "ಬಿಳಿ ನೊಣಗಳನ್ನು ಆರಂಭದಲ್ಲೇ ನಿಯಂತ್ರಿಸಿ ಕಳೆಗಳನ್ನು ತೆಗೆಯಿರಿ."],
+      hi: ["रोग-रोधी टमाटर किस्में चुनें और कीट-रोधी जाली में नर्सरी तैयार करें।", "शुरू से ही सफ़ेद मक्खी नियंत्रित करें और खरपतवार हटाएँ।"]
+    },
+    management: {
+      en: ["Uproot and bury or destroy early-infected plants to limit whitefly spread.", "Consult your local agriculture officer for integrated whitefly management."],
+      kn: ["ಬಿಳಿ ನೊಣದಿಂದ ಹರಡುವುದನ್ನು ತಡೆಯಲು ಆರಂಭದ ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ಕಿತ್ತು ನಾಶಪಡಿಸಿ.", "ಸಮಗ್ರ ಬಿಳಿ ನೊಣ ನಿರ್ವಹಣೆಗೆ ಸ್ಥಳೀಯ ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ."],
+      hi: ["फैलाव रोकने के लिए शुरुआती संक्रमित पौधों को उखाड़कर नष्ट करें।", "सफ़ेद मक्खी के समेकित प्रबंधन के लिए कृषि अधिकारी से सलाह लें।"]
+    }
+  },
+  tomato_mosaic_virus: {
+    name: { en: "Tomato mosaic virus", kn: "ಟೊಮೇಟೊ ಮೊಸಾಯಿಕ್ ವೈರಸ್", hi: "टमाटर मोज़ेक विषाणु" },
+    description: {
+      en: "A contagious viral disease of tomato spread by handling and tools, causing light-and-dark green mottling on leaves.",
+      kn: "ಸ್ಪರ್ಶ ಮತ್ತು ಕೃಷಿ ಉಪಕರಣಗಳಿಂದ ಹರಡುವ ಟೊಮೇಟೊ ವೈರಸ್ ರೋಗ; ಎಲೆಗಳ ಮೇಲೆ ತಿಳಿ-ಗಾಢ ಹಸಿರು ಮಚ್ಚೆಗಳು ಕಾಣಿಸುತ್ತವೆ.",
+      hi: "हाथों और औज़ारों से फैलने वाला टमाटर का संक्रामक विषाणु रोग, जिससे पत्तियों पर हल्के-गहरे हरे चकत्ते बनते हैं।"
+    },
+    symptoms: {
+      en: ["Light and dark green mosaic mottling on leaves.", "Leaves may look narrowed, fern-like, or slightly curled with stunted growth."],
+      kn: ["ಎಲೆಗಳ ಮೇಲೆ ತಿಳಿ ಮತ್ತು ಗಾಢ ಹಸಿರು ಬಣ್ಣದ ಮೊಸಾಯಿಕ್ ಮಚ್ಚೆಗಳು.", "ಎಲೆಗಳು ಕಿರಿದಾಗಿ ಅಥವಾ ಸುರುಳಿಯಾಗಿ ಗಿಡದ ಬೆಳವಣಿಗೆ ಕುಂಠಿತವಾಗಬಹುದು."],
+      hi: ["पत्तियों पर हल्के और गहरे हरे रंग के मोज़ेक धब्बे।", "पत्तियाँ संकरी या टेढ़ी-मेढ़ी दिख सकती हैं और बढ़वार रुक सकती है।"]
+    },
+    prevention: {
+      en: ["Use certified virus-free seed and resistant cultivars.", "Wash hands with soap and disinfect pruning tools before handling healthy plants."],
+      kn: ["ಪ್ರಮಾಣೀಕೃತ ವೈರಸ್-ಮುಕ್ತ ಬೀಜ ಮತ್ತು ನಿರೋಧಕ ತಳಿಗಳನ್ನು ಬಳಸಿ.", "ಆರೋಗ್ಯಕರ ಗಿಡಗಳನ್ನು ಮುಟ್ಟುವ ಮೊದಲು ಕೈ ತೊಳೆದು ಕತ್ತರಿ ಉಪಕರಣಗಳನ್ನು ಸೋಂಕುರಹಿತಗೊಳಿಸಿ."],
+      hi: ["प्रमाणित विषाणु-मुक्त बीज और रोग-रोधी किस्में अपनाएँ।", "स्वस्थ पौधों को छूने से पहले साबुन से हाथ धोएँ और औज़ार साफ़ करें।"]
+    },
+    management: {
+      en: ["Do not touch healthy plants after handling suspected infected plants.", "Remove symptomatic plants carefully and consult a local specialist."],
+      kn: ["ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ಮುಟ್ಟಿದ ನಂತರ ಆರೋಗ್ಯಕರ ಗಿಡಗಳನ್ನು ಮುಟ್ಟಬೇಡಿ.", "ಲಕ್ಷಣವಿರುವ ಗಿಡಗಳನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ತೆಗೆದು ಸ್ಥಳೀಯ ತಜ್ಞರ ಸಲಹೆ ಪಡೆಯಿರಿ."],
+      hi: ["संदिग्ध संक्रमित पौधों को छूने के बाद स्वस्थ पौधों को न छुएँ।", "लक्षण वाले पौधों को सावधानी से हटाएँ और स्थानीय विशेषज्ञ से सलाह लें।"]
+    }
+  },
   healthy: {
     name: { en: "Healthy leaf example", kn: "ಆರೋಗ್ಯಕರ ಎಲೆಯ ಉದಾಹರಣೆ", hi: "स्वस्थ पत्ती का उदाहरण" },
     description: {
@@ -550,19 +744,27 @@ const pesticideSuggestions = {
   "tomato:septoria_leaf_spot": ["Mefentrifluconazole 200 g/L + Pyraclostrobin 200 g/L SC"]
 };
 
-const state = { language: "en", crop: "corn", photoUrl: null, hasPhoto: false, storeStatusKey: null };
+const state = {
+  language: "en",
+  crop: "auto",
+  photoUrl: null,
+  photoFile: null,
+  hasPhoto: false,
+  isPredicting: false,
+  modelStatus: "loading",
+  lastResult: null,
+  storeStatusKey: null
+};
 const photoInput = document.querySelector("#leaf-photo");
 const uploadZone = document.querySelector("#upload-zone");
 const previewWrap = document.querySelector("#preview-wrap");
 const photoPreview = document.querySelector("#photo-preview");
 const fileMessage = document.querySelector("#file-message");
-const scenarioPicker = document.querySelector("#scenario-picker");
 const showAdvisoryButton = document.querySelector("#show-advisory");
+const showAdvisoryLabel = showAdvisoryButton.querySelector("span[data-i18n]");
 const emptyState = document.querySelector("#empty-state");
 const advisoryContent = document.querySelector("#advisory-content");
 const removePhotoButton = document.querySelector("#remove-photo");
-const symptomExtentPicker = document.querySelector("#symptom-extent");
-const severityGroup = document.querySelector("#severity-group");
 const historyList = document.querySelector("#history-list");
 const historyStatus = document.querySelector("#history-status");
 const historyStorageKey = "kisan-lens-detection-history";
@@ -571,14 +773,55 @@ let historyErrorKey = null;
 const storeStatus = document.querySelector("#store-status");
 const storeMap = document.querySelector("#store-map");
 const mapExternalLink = document.querySelector("#map-external-link");
+const modelBanner = document.querySelector("#model-banner");
+const modelStatusTag = document.querySelector("#model-status-tag");
+const modelStatusText = document.querySelector("#model-status-text");
+const modelBannerTitle = document.querySelector("#model-banner-title");
+const modelBannerText = document.querySelector("#model-banner-text");
 
 function text(key) {
   return translations[state.language][key];
 }
 
+function formatTemplate(template, values) {
+  return template.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? "");
+}
+
 function setStoreStatus(key) {
   state.storeStatusKey = key;
   storeStatus.textContent = key ? text(key) : "";
+}
+
+function renderModelStatus() {
+  if (!modelStatusTag || !modelStatusText || !modelBannerTitle || !modelBannerText || !modelBanner) return;
+  modelStatusTag.classList.toggle("is-offline", state.modelStatus === "offline");
+  modelBanner.classList.toggle("is-offline", state.modelStatus === "offline");
+
+  if (state.modelStatus === "offline") {
+    modelStatusText.textContent = text("modelOfflineTag");
+    modelBannerTitle.textContent = text("modelOfflineTitle");
+    modelBannerText.textContent = text("modelOfflineText");
+  } else if (state.modelStatus === "loading") {
+    modelStatusText.textContent = text("modelLoadingTag");
+    modelBannerTitle.textContent = text("prototypeNoticeTitle");
+    modelBannerText.textContent = text("prototypeNoticeText");
+  } else {
+    modelStatusText.textContent = text("prototypeTag");
+    modelBannerTitle.textContent = text("prototypeNoticeTitle");
+    modelBannerText.textContent = text("prototypeNoticeText");
+  }
+}
+
+async function checkModelHealth() {
+  try {
+    const response = await fetch("/api/health", { cache: "no-store" });
+    if (!response.ok) throw new Error("Health check failed");
+    const data = await response.json();
+    state.modelStatus = data && data.modelLoaded ? "live" : "offline";
+  } catch {
+    state.modelStatus = "offline";
+  }
+  renderModelStatus();
 }
 
 function renderLanguage() {
@@ -602,35 +845,33 @@ function renderLanguage() {
     button.setAttribute("aria-pressed", String(active));
   });
   removePhotoButton.setAttribute("aria-label", text("removePhoto"));
-  renderScenarioOptions();
-  if (!advisoryContent.hidden) renderAdvisory();
+  renderModelStatus();
+  updateButtonState();
+  if (state.lastResult) renderAdvisory();
   if (state.storeStatusKey) setStoreStatus(state.storeStatusKey);
   renderDetectionHistory();
 }
 
-function renderScenarioOptions() {
-  const selected = scenarioPicker.value;
-  scenarioPicker.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = text("scenarioPlaceholder");
-  scenarioPicker.append(placeholder);
-
-  crops[state.crop].diseases.forEach((id) => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = conditions[id].name[state.language];
-    scenarioPicker.append(option);
+function setActiveCrop(cropId) {
+  if (cropId !== "auto" && !crops[cropId]) return;
+  state.crop = cropId;
+  document.querySelectorAll(".crop-option").forEach((option) => {
+    const selected = option.dataset.crop === cropId;
+    option.classList.toggle("is-selected", selected);
+    option.setAttribute("aria-pressed", String(selected));
   });
-  scenarioPicker.value = crops[state.crop].diseases.includes(selected) ? selected : "";
-  updateButtonState();
 }
 
 function updateButtonState() {
-  showAdvisoryButton.disabled = !(state.hasPhoto && scenarioPicker.value);
+  showAdvisoryButton.disabled = !state.hasPhoto || state.isPredicting;
+  showAdvisoryButton.classList.toggle("is-loading", state.isPredicting);
+  if (showAdvisoryLabel) {
+    showAdvisoryLabel.textContent = state.isPredicting ? text("analyzing") : text("showAdvisory");
+  }
 }
 
 function clearAdvisory() {
+  state.lastResult = null;
   advisoryContent.hidden = true;
   advisoryContent.replaceChildren();
   emptyState.hidden = false;
@@ -653,6 +894,7 @@ function handleFile(file) {
 
   if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
   state.photoUrl = URL.createObjectURL(file);
+  state.photoFile = file;
   state.hasPhoto = true;
   photoPreview.src = state.photoUrl;
   photoPreview.alt = `${text("selectedPhoto")}: ${file.name}`;
@@ -663,13 +905,107 @@ function handleFile(file) {
 function removePhoto() {
   if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
   state.photoUrl = null;
+  state.photoFile = null;
   state.hasPhoto = false;
   photoInput.value = "";
   previewWrap.hidden = true;
   photoPreview.removeAttribute("src");
   fileMessage.textContent = "";
-  clearAdvisory();
+  if (state.lastResult && state.lastResult.mode === "model") {
+    clearAdvisory();
+  }
   updateButtonState();
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read selected image file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function analyzeLeafPhoto() {
+  if (!state.hasPhoto || !state.photoFile) {
+    fileMessage.textContent = text("needPhoto");
+    return;
+  }
+
+  const previousCrop = state.crop;
+  fileMessage.textContent = "";
+  state.isPredicting = true;
+  updateButtonState();
+
+  try {
+    const dataUrl = await readFileAsDataUrl(state.photoFile);
+    const response = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        image: dataUrl,
+        selectedCrop: previousCrop === "auto" ? null : previousCrop
+      })
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.predicted) {
+      throw new Error(payload.error || text("analysisFailed"));
+    }
+
+    state.modelStatus = "live";
+    renderModelStatus();
+
+    const useCropFilter =
+      previousCrop !== "auto" &&
+      Array.isArray(payload.cropPredictions) &&
+      payload.cropPredictions.length > 0;
+    const activePred = useCropFilter ? payload.cropPredictions[0] : payload.predicted;
+    const activeTop = useCropFilter
+      ? payload.cropPredictions
+      : Array.isArray(payload.topPredictions)
+        ? payload.topPredictions
+        : [];
+
+    if (!crops[activePred.crop] || !conditions[activePred.condition]) {
+      throw new Error(text("analysisFailed"));
+    }
+
+    state.lastResult = {
+      mode: "model",
+      crop: activePred.crop,
+      condition: activePred.condition,
+      confidence: activePred.confidence,
+      predictedClass: activePred.className,
+      topPredictions: activeTop,
+      cropFilterNote:
+        useCropFilter && payload.predicted.crop !== previousCrop
+          ? {
+              selectedCrop: previousCrop,
+              globalCrop: payload.predicted.crop,
+              globalCondition: payload.predicted.condition,
+              confidence: payload.predicted.confidence
+            }
+          : null
+    };
+
+    saveDetectionToHistory({
+      crop: activePred.crop,
+      condition: activePred.condition,
+      severity: null,
+      confidence: activePred.confidence,
+      source: "model"
+    });
+    renderAdvisory();
+  } catch (error) {
+    if (error instanceof TypeError) {
+      state.modelStatus = "offline";
+      renderModelStatus();
+    }
+    fileMessage.textContent = error && error.message ? error.message : text("analysisFailed");
+  } finally {
+    state.isPredicting = false;
+    updateButtonState();
+  }
 }
 
 function makeList(title, icon, items) {
@@ -686,6 +1022,44 @@ function makeList(title, icon, items) {
     listItem.textContent = item;
     list.append(listItem);
   });
+  section.append(heading, list);
+  return section;
+}
+
+function makeTopPredictionsCard(topPredictions) {
+  const section = document.createElement("section");
+  section.className = "predictions-card";
+  const heading = document.createElement("h4");
+  heading.textContent = text("topPredictionsTitle");
+  const list = document.createElement("ul");
+  list.className = "prediction-bars";
+
+  topPredictions.forEach((item) => {
+    const cropLabel = crops[item.crop] ? crops[item.crop][state.language] : item.crop;
+    const condLabel = conditions[item.condition] ? conditions[item.condition].name[state.language] : item.condition;
+    const pct = Math.max(0, Math.min(100, item.confidence * 100));
+
+    const li = document.createElement("li");
+    li.className = "prediction-bar-item";
+    const row = document.createElement("div");
+    row.className = "prediction-bar-row";
+    const name = document.createElement("span");
+    name.textContent = `${cropLabel} · ${condLabel}`;
+    const value = document.createElement("strong");
+    value.textContent = `${pct.toFixed(1)}%`;
+    row.append(name, value);
+
+    const track = document.createElement("div");
+    track.className = "prediction-bar-track";
+    const fill = document.createElement("div");
+    fill.className = "prediction-bar-fill";
+    fill.style.width = `${pct.toFixed(1)}%`;
+    track.append(fill);
+
+    li.append(row, track);
+    list.append(li);
+  });
+
   section.append(heading, list);
   return section;
 }
@@ -723,30 +1097,60 @@ function makePesticideSuggestions(cropId, conditionId) {
 }
 
 function renderAdvisory() {
-  const condition = conditions[scenarioPicker.value];
-  if (!condition) return;
+  const result = state.lastResult;
+  if (!result || !crops[result.crop] || !conditions[result.condition]) return;
+  const condition = conditions[result.condition];
+  const isModel = result.mode === "model";
   advisoryContent.replaceChildren();
 
   const topline = document.createElement("div");
   topline.className = "advisory-topline";
-  const sampleLabel = document.createElement("span");
-  sampleLabel.className = "sample-label";
-  sampleLabel.textContent = text("sampleLabel");
+  const modeLabel = document.createElement("span");
+  modeLabel.className = isModel ? "prediction-label" : "sample-label";
+  modeLabel.textContent = isModel ? text("predictionLabel") : text("sampleLabel");
+
+  const metaChips = document.createElement("div");
+  metaChips.className = "advisory-chips";
+  if (isModel && typeof result.confidence === "number") {
+    const confChip = document.createElement("span");
+    confChip.className = "confidence-chip";
+    confChip.textContent = `${text("confidenceLabel")}: ${(result.confidence * 100).toFixed(1)}%`;
+    metaChips.append(confChip);
+  }
   const cropChip = document.createElement("span");
   cropChip.className = "crop-chip";
-  cropChip.textContent = crops[state.crop][state.language];
-  topline.append(sampleLabel, cropChip);
+  cropChip.textContent = crops[result.crop][state.language];
+  metaChips.append(cropChip);
+  topline.append(modeLabel, metaChips);
 
   const conditionCard = document.createElement("div");
   conditionCard.className = "condition-card";
   const kicker = document.createElement("div");
   kicker.className = "condition-kicker";
-  kicker.textContent = text("conditionLabel");
+  kicker.textContent = isModel ? text("conditionLabel") : text("sampleConditionLabel");
   const title = document.createElement("h3");
   title.textContent = condition.name[state.language];
   const description = document.createElement("p");
   description.textContent = condition.description[state.language];
   conditionCard.append(kicker, title, description);
+
+  advisoryContent.append(topline, conditionCard);
+
+  if (isModel && result.cropFilterNote) {
+    const filterNotice = document.createElement("div");
+    filterNotice.className = "crop-switch-note";
+    filterNotice.textContent = formatTemplate(text("cropFilteredNotice"), {
+      selectedCrop: crops[result.cropFilterNote.selectedCrop][state.language],
+      globalCrop: crops[result.cropFilterNote.globalCrop][state.language],
+      globalCondition: conditions[result.cropFilterNote.globalCondition].name[state.language],
+      pct: (result.cropFilterNote.confidence * 100).toFixed(1)
+    });
+    advisoryContent.append(filterNotice);
+  }
+
+  if (isModel && result.topPredictions && result.topPredictions.length > 0) {
+    advisoryContent.append(makeTopPredictionsCard(result.topPredictions));
+  }
 
   const guidance = document.createElement("div");
   guidance.className = "guidance-grid";
@@ -754,22 +1158,22 @@ function renderAdvisory() {
     makeList(text("symptoms"), "◉", condition.symptoms[state.language]),
     makeList(text("prevention"), "✳", condition.prevention[state.language])
   );
-  if (scenarioPicker.value === "healthy") {
+  if (result.condition === "healthy") {
     guidance.append(makeList(text("management"), "↗", condition.management[state.language]));
   }
 
   const note = document.createElement("div");
   note.className = "health-card";
-  if (scenarioPicker.value === "healthy") {
+  if (result.condition === "healthy") {
     const strong = document.createElement("strong");
-    strong.textContent = text("healthyNote");
+    strong.textContent = isModel ? text("healthyNote") : text("healthySampleNote");
     note.append(strong);
   } else {
     note.textContent = text("expertNote");
   }
 
-  advisoryContent.append(topline, conditionCard, guidance, note);
-  if (scenarioPicker.value !== "healthy") {
+  advisoryContent.append(guidance, note);
+  if (result.condition !== "healthy") {
     const treatmentCard = document.createElement("section");
     treatmentCard.className = "treatment-card";
     const treatmentHeading = document.createElement("h4");
@@ -779,7 +1183,7 @@ function renderAdvisory() {
     treatmentCard.append(
       treatmentHeading,
       treatmentNote,
-      makePesticideSuggestions(state.crop, scenarioPicker.value),
+      makePesticideSuggestions(result.crop, result.condition),
       makeList(text("management"), "↗", condition.management[state.language])
     );
     advisoryContent.append(treatmentCard);
@@ -807,17 +1211,6 @@ function renderAdvisory() {
     pesticideReference.append(referenceTitle, referenceNotice, links);
     advisoryContent.append(pesticideReference);
   }
-
-  if (scenarioPicker.value !== "healthy") {
-    const severity = document.createElement("div");
-    severity.className = `severity-result severity-${symptomExtentPicker.value}`;
-    const severityLabel = document.createElement("span");
-    severityLabel.textContent = text("severityResult");
-    const severityValue = document.createElement("strong");
-    severityValue.textContent = text(`severity${symptomExtentPicker.value[0].toUpperCase()}${symptomExtentPicker.value.slice(1)}Short`);
-    severity.append(severityLabel, severityValue);
-    advisoryContent.append(severity);
-  }
   emptyState.hidden = true;
   advisoryContent.hidden = false;
 }
@@ -831,11 +1224,6 @@ function renderDetectionHistory() {
     item.className = "history-item";
     const heading = document.createElement("strong");
     heading.textContent = `${crops[entry.crop][state.language]} · ${conditions[entry.condition].name[state.language]}`;
-    const detail = document.createElement("span");
-    const severityText = entry.severity
-      ? text(`severity${entry.severity[0].toUpperCase()}${entry.severity.slice(1)}Short`)
-      : text("severityNotApplicable");
-    detail.textContent = `${text("severityResult")}: ${severityText}`;
     const date = document.createElement("time");
     date.dateTime = entry.createdAt;
     date.textContent = new Intl.DateTimeFormat(
@@ -843,9 +1231,22 @@ function renderDetectionHistory() {
       { dateStyle: "medium", timeStyle: "short" }
     ).format(new Date(entry.createdAt));
     const badge = document.createElement("span");
-    badge.className = "history-sample-badge";
-    badge.textContent = text("historySample");
-    item.append(heading, detail, date, badge);
+    if (entry.source === "model") {
+      badge.className = "history-model-badge";
+      const pct = typeof entry.confidence === "number" ? ` · ${(entry.confidence * 100).toFixed(1)}%` : "";
+      badge.textContent = `${text("historyModelBadge")}${pct}`;
+    } else {
+      badge.className = "history-sample-badge";
+      badge.textContent = text("historySample");
+    }
+    if (entry.severity) {
+      const detail = document.createElement("span");
+      const severityText = text(`severity${entry.severity[0].toUpperCase()}${entry.severity.slice(1)}Short`);
+      detail.textContent = `${text("severityResult")}: ${severityText}`;
+      item.append(heading, detail, date, badge);
+    } else {
+      item.append(heading, date, badge);
+    }
     historyList.append(item);
   });
 }
@@ -857,9 +1258,7 @@ function loadDetectionHistory() {
       const parsedHistory = JSON.parse(savedHistory);
       if (!Array.isArray(parsedHistory) || parsedHistory.some((entry) => {
         if (!entry || !crops[entry.crop] || !conditions[entry.condition]) return true;
-        const validSeverity = entry.condition === "healthy"
-          ? entry.severity === null
-          : ["low", "medium", "high"].includes(entry.severity);
+        const validSeverity = entry.severity === null || ["low", "medium", "high"].includes(entry.severity);
         return !validSeverity || typeof entry.createdAt !== "string" || Number.isNaN(Date.parse(entry.createdAt));
       })) {
         throw new Error("Stored detection history has an invalid shape.");
@@ -872,11 +1271,13 @@ function loadDetectionHistory() {
   }
 }
 
-function saveSampleToHistory() {
+function saveDetectionToHistory({ crop, condition, severity, confidence = null, source = "model" }) {
   const entry = {
-    crop: state.crop,
-    condition: scenarioPicker.value,
-    severity: scenarioPicker.value === "healthy" ? null : symptomExtentPicker.value,
+    crop,
+    condition,
+    severity,
+    confidence,
+    source,
     createdAt: new Date().toISOString()
   };
   const updatedHistory = [entry, ...detectionHistory].slice(0, 20);
@@ -937,38 +1338,16 @@ document.querySelectorAll(".language-button").forEach((button) => {
 
 document.querySelectorAll(".crop-option").forEach((button) => {
   button.addEventListener("click", () => {
-    state.crop = button.dataset.crop;
-    document.querySelectorAll(".crop-option").forEach((option) => {
-      const selected = option === button;
-      option.classList.toggle("is-selected", selected);
-      option.setAttribute("aria-pressed", String(selected));
-    });
-    clearAdvisory();
-    renderScenarioOptions();
+    setActiveCrop(button.dataset.crop);
+    if (!state.lastResult || state.lastResult.mode === "sample") {
+      clearAdvisory();
+    }
   });
 });
 
 photoInput.addEventListener("change", (event) => handleFile(event.target.files[0]));
-scenarioPicker.addEventListener("change", () => {
-  severityGroup.hidden = scenarioPicker.value === "healthy";
-  clearAdvisory();
-  updateButtonState();
-});
-symptomExtentPicker.addEventListener("change", () => {
-  if (!advisoryContent.hidden) renderAdvisory();
-});
 showAdvisoryButton.addEventListener("click", () => {
-  if (!state.hasPhoto) {
-    fileMessage.textContent = text("needPhoto");
-    return;
-  }
-  if (!scenarioPicker.value) {
-    fileMessage.textContent = text("needCondition");
-    return;
-  }
-  fileMessage.textContent = "";
-  if (!saveSampleToHistory()) return;
-  renderAdvisory();
+  analyzeLeafPhoto();
 });
 
 uploadZone.addEventListener("keydown", (event) => {
@@ -1009,5 +1388,5 @@ window.addEventListener("beforeunload", () => {
 renderLanguage();
 loadDetectionHistory();
 renderDetectionHistory();
-severityGroup.hidden = scenarioPicker.value === "healthy";
+checkModelHealth();
 findNearbyStores();

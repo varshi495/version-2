@@ -1,0 +1,147 @@
+{
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+        "precision": 0.955607476635514,
+        "recall": 0.966903073286052,
+        "f1-score": 0.9612220916568742,
+        "support": 423
+    },
+    "Corn_(maize)___Common_rust_": {
+        "precision": 1.0,
+        "recall": 0.986,
+        "f1-score": 0.9929506545820745,
+        "support": 500
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+        "precision": 0.9669260700389105,
+        "recall": 0.9650485436893204,
+        "f1-score": 0.9659863945578231,
+        "support": 515
+    },
+    "Corn_(maize)___healthy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 465
+    },
+    "Potato___Early_blight": {
+        "precision": 0.9839034205231388,
+        "recall": 0.9644970414201184,
+        "f1-score": 0.9741035856573704,
+        "support": 507
+    },
+    "Potato___Late_blight": {
+        "precision": 0.9743589743589743,
+        "recall": 0.9762845849802372,
+        "f1-score": 0.9753208292201382,
+        "support": 506
+    },
+    "Potato___healthy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 456
+    },
+    "Rice___Bacterialblight": {
+        "precision": 0.97953216374269,
+        "recall": 0.9882005899705014,
+        "f1-score": 0.9838472834067548,
+        "support": 339
+    },
+    "Rice___Blast": {
+        "precision": 0.9592391304347826,
+        "recall": 0.9566395663956639,
+        "f1-score": 0.9579375848032565,
+        "support": 369
+    },
+    "Rice___Brownspot": {
+        "precision": 0.9713541666666666,
+        "recall": 0.9713541666666666,
+        "f1-score": 0.9713541666666666,
+        "support": 384
+    },
+    "Rice___Tungro": {
+        "precision": 0.9735099337748344,
+        "recall": 0.9767441860465116,
+        "f1-score": 0.9751243781094528,
+        "support": 301
+    },
+    "Rice___healthy": {
+        "precision": 0.9963369963369964,
+        "recall": 0.9963369963369964,
+        "f1-score": 0.9963369963369964,
+        "support": 819
+    },
+    "Tomato___Bacterial_spot": {
+        "precision": 0.9763593380614657,
+        "recall": 0.9239373601789709,
+        "f1-score": 0.9494252873563218,
+        "support": 447
+    },
+    "Tomato___Early_blight": {
+        "precision": 0.964,
+        "recall": 0.9678714859437751,
+        "f1-score": 0.9659318637274549,
+        "support": 498
+    },
+    "Tomato___Late_blight": {
+        "precision": 0.9502982107355865,
+        "recall": 0.9855670103092784,
+        "f1-score": 0.9676113360323888,
+        "support": 485
+    },
+    "Tomato___Leaf_Mold": {
+        "precision": 0.9978858350951374,
+        "recall": 0.9672131147540983,
+        "f1-score": 0.9823100936524454,
+        "support": 488
+    },
+    "Tomato___Septoria_leaf_spot": {
+        "precision": 0.9695652173913043,
+        "recall": 0.9570815450643777,
+        "f1-score": 0.9632829373650108,
+        "support": 466
+    },
+    "Tomato___Spider_mites Two-spotted_spider_mite": {
+        "precision": 0.9816933638443935,
+        "recall": 0.9862068965517241,
+        "f1-score": 0.9839449541284402,
+        "support": 435
+    },
+    "Tomato___Target_Spot": {
+        "precision": 0.9492600422832981,
+        "recall": 0.9824945295404814,
+        "f1-score": 0.9655913978494624,
+        "support": 457
+    },
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+        "precision": 0.9636015325670498,
+        "recall": 0.996039603960396,
+        "f1-score": 0.9795520934761441,
+        "support": 505
+    },
+    "Tomato___Tomato_mosaic_virus": {
+        "precision": 0.9912280701754386,
+        "recall": 0.9847494553376906,
+        "f1-score": 0.9879781420765027,
+        "support": 459
+    },
+    "Tomato___healthy": {
+        "precision": 0.9858870967741935,
+        "recall": 0.9898785425101214,
+        "f1-score": 0.9878787878787879,
+        "support": 494
+    },
+    "accuracy": 0.9776119402985075,
+    "macro avg": {
+        "precision": 0.9768430472472898,
+        "recall": 0.9767749224064993,
+        "f1-score": 0.9767132208427438,
+        "support": 10318
+    },
+    "weighted avg": {
+        "precision": 0.9777820089487586,
+        "recall": 0.9776119402985075,
+        "f1-score": 0.9776011651501838,
+        "support": 10318
+    }
+}
