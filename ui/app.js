@@ -10,6 +10,8 @@ const translations = {
     fieldNoteText: "Good light helps reveal leaf details.",
     prototypeNoticeTitle: "22-class CNN connected (trained_model.keras).",
     prototypeNoticeText: "Upload a leaf photo to run local AI screening across Corn, Potato, Paddy, and Tomato. Predictions are screening guidance—confirm locally before treatment.",
+    browserNoticeTitle: "22-class CNN running in your browser (WebAssembly).",
+    browserNoticeText: "Leaf photos are analyzed right on your device using the 22-class CNN—nothing leaves your browser. Predictions are screening guidance; confirm locally before treatment.",
     modelOfflineTitle: "CNN inference server not reachable.",
     modelOfflineText: "Start the server with Python (server.py) or Node (server.js) to analyze leaf photos.",
     stepOne: "START A CHECK",
@@ -112,6 +114,8 @@ const translations = {
     fieldNoteText: "ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ ಎಲೆಯ ವಿವರಗಳು ಸ್ಪಷ್ಟವಾಗುತ್ತವೆ.",
     prototypeNoticeTitle: "22-ವರ್ಗದ CNN ಮಾದರಿ ಸಂಪರ್ಕಗೊಂಡಿದೆ (trained_model.keras).",
     prototypeNoticeText: "ಮೆಕ್ಕೆಜೋಳ, ಆಲೂಗಡ್ಡೆ, ಭತ್ತ ಮತ್ತು ಟೊಮೇಟೊ ಎಲೆಗಳ ಸ್ಥಳೀಯ AI ಪರಿಶೀಲನೆಗೆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಚಿಕಿತ್ಸೆಗೆ ಮುನ್ನ ಸ್ಥಳೀಯ ತಜ್ಞರಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+    browserNoticeTitle: "22-ವರ್ಗದ CNN ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಚಾಲನೆಯಲ್ಲಿದೆ (WebAssembly).",
+    browserNoticeText: "ಎಲೆ ಫೋಟೋಗಳನ್ನು ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತದೆ; ಚಿತ್ರವು ಹೊರಗೆ ಕಳುಹಿಸಲ್ಪಡುವುದಿಲ್ಲ. ಚಿಕಿತ್ಸೆಗೆ ಮುನ್ನ ಸ್ಥಳೀಯ ತಜ್ಞರಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
     modelOfflineTitle: "CNN ಸರ್ವರ್ ಸಂಪರ್ಕದಲ್ಲಿಲ್ಲ.",
     modelOfflineText: "ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲು Python (server.py) ಅಥವಾ Node (server.js) ಸರ್ವರ್ ಪ್ರಾರಂಭಿಸಿ.",
     stepOne: "ಪರಿಶೀಲನೆ ಆರಂಭಿಸಿ",
@@ -214,6 +218,8 @@ const translations = {
     fieldNoteText: "अच्छी रोशनी में पत्ती के निशान साफ़ दिखते हैं।",
     prototypeNoticeTitle: "22-क्लास CNN मॉडल जुड़ा है (trained_model.keras)।",
     prototypeNoticeText: "मक्का, आलू, धान और टमाटर की स्थानीय AI जाँच के लिए पत्ती की तस्वीर अपलोड करें। उपचार से पहले स्थानीय विशेषज्ञ से पुष्टि करें।",
+    browserNoticeTitle: "22-क्लास CNN आपके ब्राउज़र में चल रहा है (WebAssembly)।",
+    browserNoticeText: "पत्ती की तस्वीर आपके डिवाइस पर ही जाँची जाती है और बाहर नहीं भेजी जाती। उपचार से पहले स्थानीय विशेषज्ञ से पुष्टि करें।",
     modelOfflineTitle: "CNN सर्वर उपलब्ध नहीं है।",
     modelOfflineText: "तस्वीर का विश्लेषण करने के लिए Python (server.py) या Node (server.js) सर्वर शुरू करें।",
     stepOne: "जाँच शुरू करें",
@@ -752,6 +758,7 @@ const state = {
   hasPhoto: false,
   isPredicting: false,
   modelStatus: "loading",
+  inferenceBackend: "checking",
   lastResult: null,
   storeStatusKey: null
 };
@@ -805,6 +812,10 @@ function renderModelStatus() {
     modelStatusText.textContent = text("modelLoadingTag");
     modelBannerTitle.textContent = text("prototypeNoticeTitle");
     modelBannerText.textContent = text("prototypeNoticeText");
+  } else if (state.inferenceBackend === "browser") {
+    modelStatusText.textContent = text("prototypeTag");
+    modelBannerTitle.textContent = text("browserNoticeTitle");
+    modelBannerText.textContent = text("browserNoticeText");
   } else {
     modelStatusText.textContent = text("prototypeTag");
     modelBannerTitle.textContent = text("prototypeNoticeTitle");
@@ -813,14 +824,45 @@ function renderModelStatus() {
 }
 
 async function checkModelHealth() {
+  state.modelStatus = "loading";
+  renderModelStatus();
+
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = controller ? window.setTimeout(() => controller.abort(), 1500) : null;
   try {
-    const response = await fetch("/api/health", { cache: "no-store" });
-    if (!response.ok) throw new Error("Health check failed");
-    const data = await response.json();
-    state.modelStatus = data && data.modelLoaded ? "live" : "offline";
+    const response = await fetch("/api/health", {
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data && data.modelLoaded) {
+        state.inferenceBackend = "server";
+        state.modelStatus = "live";
+        renderModelStatus();
+        return;
+      }
+    }
   } catch {
-    state.modelStatus = "offline";
+    // No local Python/Node backend reachable; fall back to in-browser ONNX Runtime Web.
+  } finally {
+    if (timer) window.clearTimeout(timer);
   }
+
+  if (window.KisanBrowserModel) {
+    try {
+      await window.KisanBrowserModel.warmup();
+      state.inferenceBackend = "browser";
+      state.modelStatus = "live";
+      renderModelStatus();
+      return;
+    } catch (err) {
+      console.error("Browser ONNX model warmup failed:", err);
+    }
+  }
+
+  state.inferenceBackend = "offline";
+  state.modelStatus = "offline";
   renderModelStatus();
 }
 
@@ -938,18 +980,35 @@ async function analyzeLeafPhoto() {
   updateButtonState();
 
   try {
-    const dataUrl = await readFileAsDataUrl(state.photoFile);
-    const response = await fetch("/api/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        image: dataUrl,
-        selectedCrop: previousCrop === "auto" ? null : previousCrop
-      })
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok || !payload.predicted) {
-      throw new Error(payload.error || text("analysisFailed"));
+    const selectedCrop = previousCrop === "auto" ? null : previousCrop;
+    let payload;
+
+    if (state.inferenceBackend === "server") {
+      try {
+        const dataUrl = await readFileAsDataUrl(state.photoFile);
+        const response = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: dataUrl, selectedCrop })
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || !body.predicted) {
+          throw new Error(body.error || text("analysisFailed"));
+        }
+        payload = body;
+      } catch (serverErr) {
+        if (serverErr instanceof TypeError && window.KisanBrowserModel) {
+          payload = await window.KisanBrowserModel.predictFile(state.photoFile, selectedCrop);
+          state.inferenceBackend = "browser";
+        } else {
+          throw serverErr;
+        }
+      }
+    } else if (window.KisanBrowserModel) {
+      payload = await window.KisanBrowserModel.predictFile(state.photoFile, selectedCrop);
+      state.inferenceBackend = "browser";
+    } else {
+      throw new Error(text("analysisFailed"));
     }
 
     state.modelStatus = "live";

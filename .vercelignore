@@ -1,0 +1,17 @@
+.git
+.venv
+data
+temp
+models
+notebooks
+health
+main.py
+requirements.txt
+README.md
+__pycache__
+*.pyc
+ui/__pycache__
+ui/server.py
+ui/server.js
+ui/leaf_preprocess.py
+ui/__init__.py
