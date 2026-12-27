@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
     <script src="schemes.js?v=2" defer></script>
   </head>
   <body class="scheme-page">
@@ -82,8 +82,8 @@
             </div>
 
             <div class="scheme-field">
-              <label for="land-acres" data-copy="landLabel">Approximate land holding (acres, optional)</label>
-              <input id="land-acres" name="acres" type="number" min="0" max="500" step="0.25" placeholder="2.5">
+              <label for="land-area" data-copy="landLabel">Approximate land holding (acres, optional)</label>
+              <input id="land-area" name="acres" type="number" min="0" max="500" step="0.25" placeholder="2.5">
               <small data-copy="landHelp">Land size is shown for context; it does not confirm eligibility.</small>
             </div>
 
@@ -100,7 +100,7 @@
             <div class="scheme-field">
               <label for="social-category" data-copy="categoryLabel">Social category (optional)</label>
               <select id="social-category" name="category">
-                <option value="prefer_not_to_say" data-copy="categoryPrefer">Prefer not to say</option>
+                <option value="unspecified" data-copy="categoryPrefer">Prefer not to say</option>
                 <option value="general" data-copy="categoryGeneral">General</option>
                 <option value="obc" data-copy="categoryObc">OBC</option>
                 <option value="sc" data-copy="categorySc">SC</option>
