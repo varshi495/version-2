@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlparse
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
+import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 import tensorflow as tf
@@ -56,6 +57,7 @@ CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".onnx": "application/octet-stream",
     ".svg": "image/svg+xml",
     ".webp": "image/webp",
     ".png": "image/png",
@@ -93,9 +95,23 @@ class LeafClassifier:
                 f"Model outputs {output_classes} classes, expected {len(CLASS_METADATA)}"
             )
 
-        # Warm up TensorFlow graph once so first browser request is fast.
+        @tf.function(
+            input_signature=[
+                tf.TensorSpec(
+                    shape=(1, self.input_size[0], self.input_size[1], 3),
+                    dtype=tf.float32,
+                )
+            ],
+            reduce_retracing=True,
+        )
+        def _infer(batch):
+            return self.model(batch, training=False)
+
+        self._infer = _infer
+
+        # Warm up compiled TensorFlow graph once so first browser request is fast.
         dummy = np.zeros((1, self.input_size[0], self.input_size[1], 3), dtype=np.float32)
-        self.model.predict(dummy, verbose=0)
+        self._infer(dummy)
 
     def predict_bytes(self, image_bytes: bytes, selected_crop: str | None = None) -> dict:
         """Preprocesses raw image bytes identically to training and returns ranked predictions."""
@@ -103,12 +119,16 @@ class LeafClassifier:
             img = ImageOps.exif_transpose(img).convert("RGB")
             arr = np.asarray(img, dtype=np.uint8)
 
-        trimmed = trim_leaf_background(arr).astype(np.float32)
-        resized = tf.image.resize(trimmed, self.input_size, method="bilinear").numpy()
+        trimmed = trim_leaf_background(arr)
+        resized = cv2.resize(
+            trimmed,
+            (self.input_size[1], self.input_size[0]),
+            interpolation=cv2.INTER_LINEAR,
+        ).astype(np.float32, copy=False)
         batch = np.expand_dims(resized, axis=0)
 
         with self._lock:
-            probs = self.model.predict(batch, verbose=0)[0]
+            probs = self._infer(batch).numpy()[0]
 
         ranked = []
         for idx, prob in enumerate(probs):
@@ -247,6 +267,9 @@ def make_handler(classifier: LeafClassifier, api_only: bool = False):
 
             self.send_json(HTTPStatus.OK, result)
 
+        _static_cache: dict[Path, tuple[int, str, bytes]] = {}
+        _static_lock = threading.Lock()
+
         def _serve_static(self, head_only: bool) -> None:
             parsed = urlparse(self.path)
             raw_path = unquote(parsed.path)
@@ -259,17 +282,36 @@ def make_handler(classifier: LeafClassifier, api_only: bool = False):
                 self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
                 return
 
+            try:
+                stat_res = file_path.stat()
+            except OSError:
+                self.send_error(HTTPStatus.NOT_FOUND, "Not found")
+                return
+
             if not file_path.is_file():
                 self.send_error(HTTPStatus.NOT_FOUND, "Not found")
                 return
 
-            content_type = CONTENT_TYPES.get(
-                file_path.suffix.lower(),
-                mimetypes.guess_type(str(file_path))[0] or "application/octet-stream",
+            mtime_ns = stat_res.st_mtime_ns
+            with self._static_lock:
+                cached = self._static_cache.get(file_path)
+                if cached and cached[0] == mtime_ns:
+                    _, content_type, data = cached
+                else:
+                    content_type = CONTENT_TYPES.get(
+                        file_path.suffix.lower(),
+                        mimetypes.guess_type(str(file_path))[0] or "application/octet-stream",
+                    )
+                    data = file_path.read_bytes()
+                    self._static_cache[file_path] = (mtime_ns, content_type, data)
+
+            cache_control = (
+                "public, max-age=31536000, immutable"
+                if rel_path.startswith("model/")
+                else "no-store"
             )
-            data = file_path.read_bytes()
             self.send_response(HTTPStatus.OK)
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", cache_control)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()

@@ -8,11 +8,12 @@
     <title>Kisan Lens — Crop Health</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js" defer></script>
-    <script src="browser_inference.js?v=1" defer></script>
-    <script src="app.js?v=15" defer></script>
+    <script src="browser_inference.js?v=2" defer></script>
+    <script src="app.js?v=16" defer></script>
   </head>
   <body>
     <div class="page-shell">
@@ -181,6 +182,57 @@
             <p class="store-status" id="store-status" role="status" aria-live="polite"></p>
             <iframe class="store-map" id="store-map" title="Nearby agricultural supply stores map" loading="lazy" hidden></iframe>
             <a class="map-external-link" id="map-external-link" target="_blank" rel="noopener noreferrer" data-i18n="openMapLink" hidden>Open results in Google Maps</a>
+          </section>
+        </section>
+
+        <section class="support-grid tier2-grid" aria-label="Weather advisory and farmer support">
+          <section class="panel support-panel" id="weather-panel" aria-labelledby="weather-title">
+            <div class="weather-header">
+              <div>
+                <span class="step-label" data-i18n="weatherLabel">SPRAY &amp; MICROCLIMATE</span>
+                <h2 id="weather-title" data-i18n="weatherTitle">Weather &amp; spray-window advisory</h2>
+              </div>
+              <span class="spray-badge" id="spray-badge" hidden></span>
+            </div>
+            <p class="support-copy" data-i18n="weatherNotice">Live Open-Meteo forecast for spray timing (wind &amp; rain) and fungal humidity risk.</p>
+            <div class="weather-controls">
+              <label class="weather-select-label" for="weather-hub-select" data-i18n="weatherLocationLabel">Location</label>
+              <select id="weather-hub-select" class="weather-hub-select" aria-label="Select location for weather forecast">
+                <option value="gps" data-i18n="weatherUseGps">Use device GPS (or pick a hub)</option>
+                <option value="12.9716,77.5946">Bengaluru, Karnataka</option>
+                <option value="15.3647,75.1240">Hubballi-Dharwad, Karnataka</option>
+                <option value="12.2958,76.6394">Mysuru, Karnataka</option>
+                <option value="28.6139,77.2090">New Delhi / NCR</option>
+                <option value="26.8467,80.9462">Lucknow, Uttar Pradesh</option>
+                <option value="25.5941,85.1376">Patna, Bihar</option>
+                <option value="30.9010,75.8573">Ludhiana, Punjab</option>
+                <option value="19.9975,73.7898">Nashik, Maharashtra</option>
+              </select>
+            </div>
+            <p class="store-status" id="weather-status" role="status" aria-live="polite"></p>
+            <div class="weather-metrics" id="weather-metrics" hidden></div>
+            <div class="weather-forecast" id="weather-forecast" hidden></div>
+            <p class="support-footnote" id="weather-risk-note" hidden></p>
+          </section>
+
+          <section class="panel support-panel" id="mandi-panel" aria-labelledby="mandi-title">
+            <span class="step-label" data-i18n="mandiLabel">MARKET &amp; EXPERT HELP</span>
+            <h2 id="mandi-title" data-i18n="mandiTitle">Mandi prices &amp; KVK helpline</h2>
+            <p class="support-copy" data-i18n="mandiNotice">Check official district mandi rates for Corn, Potato, Paddy, and Tomato, or call a government agronomist.</p>
+            <div class="helpline-card">
+              <div>
+                <strong data-i18n="kccTitle">Kisan Call Center (Toll-Free)</strong>
+                <small data-i18n="kccHours">1800-180-1551 · Daily 6:00 AM – 10:00 PM</small>
+              </div>
+              <a class="helpline-call-btn" href="tel:18001801551" data-i18n="kccCallNow">Call 1800-180-1551</a>
+            </div>
+            <ul class="resource-links">
+              <li><a href="https://agmarknet.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="agmarknetLink">Agmarknet — Official daily Mandi prices by state &amp; district</a></li>
+              <li><a href="https://enam.gov.in/web/dashboard/trade-data" target="_blank" rel="noopener noreferrer" data-i18n="enamLink">e-NAM — Live electronic Mandi trade dashboard</a></li>
+              <li><a href="https://kvk.icar.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="kvkDirectoryLink">ICAR KVK Portal — Find your nearest Krishi Vigyan Kendra</a></li>
+              <li><a href="https://soilhealth.dac.gov.in/" target="_blank" rel="noopener noreferrer" data-i18n="soilLabLink">Soil Health Card — Locate soil testing laboratories</a></li>
+            </ul>
+            <p class="support-footnote" data-i18n="mandiFootnote">Verify local APMC rates and consult your district KVK before changing crop or treatment plans.</p>
           </section>
         </section>
 

@@ -30,77 +30,120 @@
     { className: "Tomato___healthy", crop: "tomato", condition: "healthy" }
   ];
 
-  // Precomputed sRGB -> linear LUT for fast CIE Lab conversion
+  // Precomputed sRGB -> linear LUT and CIE Lab f(t) LUT
   const SRGB_LINEAR = new Float32Array(256);
   for (let i = 0; i < 256; i += 1) {
     const c = i / 255;
     SRGB_LINEAR[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   }
 
+  const LAB_LUT_SIZE = 4096;
+  const LAB_LUT_MAX = 1.1;
+  const LAB_LUT_SCALE = (LAB_LUT_SIZE - 1) / LAB_LUT_MAX;
+  const LAB_F_LUT = new Float32Array(LAB_LUT_SIZE);
+  for (let i = 0; i < LAB_LUT_SIZE; i += 1) {
+    const t = i / LAB_LUT_SCALE;
+    LAB_F_LUT[i] = t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  }
+
   function labF(t) {
-    return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    if (t <= 0) return 16 / 116;
+    const idx = (t * LAB_LUT_SCALE) | 0;
+    return idx < LAB_LUT_SIZE ? LAB_F_LUT[idx] : Math.cbrt(t);
   }
 
-  function makeEllipseOffsets(size) {
-    const r = Math.floor(size / 2);
-    const offsets = [];
-    for (let dy = -r; dy <= r; dy += 1) {
-      for (let dx = -r; dx <= r; dx += 1) {
-        if ((dx * dx) / (r * r) + (dy * dy) / (r * r) <= 1.0) {
-          offsets.push([dx, dy]);
-        }
-      }
-    }
-    return offsets;
+  // Reusable scratch buffers for morphology, BFS, canvas, and tensor output
+  let scratchCapacity = 0;
+  let fgBuf = null;
+  let morphTmpBuf = null;
+  let morphOutBuf = null;
+  let visitedBuf = null;
+  let queueBuf = null;
+
+  let smallCanvas = null;
+  let smallCtx = null;
+  let modelCanvas = null;
+  let modelCtx = null;
+  const sharedTensorData = new Float32Array(INPUT_SIZE * INPUT_SIZE * 3);
+
+  function ensureScratchBuffers(pixelCount) {
+    if (pixelCount <= scratchCapacity) return;
+    scratchCapacity = pixelCount;
+    fgBuf = new Uint8Array(pixelCount);
+    morphTmpBuf = new Uint8Array(pixelCount);
+    morphOutBuf = new Uint8Array(pixelCount);
+    visitedBuf = new Uint8Array(pixelCount);
+    queueBuf = new Int32Array(pixelCount);
   }
 
-  const OFFSETS_OPEN = makeEllipseOffsets(5);
-  const OFFSETS_CLOSE = makeEllipseOffsets(15);
+  // O(w * h) separable 1D sliding-window morphological erode / dilate
+  function morphBox(src, dst, tmp, w, h, size, isDilate) {
+    const r = size >> 1;
+    const winSize = 2 * r + 1;
 
-  function morphOp(src, w, h, offsets, isDilate) {
-    const out = new Uint8Array(w * h);
-    const targetVal = isDilate ? 1 : 0;
-    const fillVal = isDilate ? 1 : 0;
-    out.fill(isDilate ? 0 : 1);
-
+    // Horizontal pass: src -> tmp
     for (let y = 0; y < h; y += 1) {
       const row = y * w;
+      let sum = 0;
+      for (let x = 0; x <= r && x < w; x += 1) {
+        sum += src[row + x];
+      }
       for (let x = 0; x < w; x += 1) {
-        let hit = false;
-        for (let k = 0; k < offsets.length; k += 1) {
-          const nx = x + offsets[k][0];
-          const ny = y + offsets[k][1];
-          if (nx < 0 || nx >= w || ny < 0 || ny >= h) {
-            if (!isDilate) {
-              hit = true;
-              break;
-            }
-            continue;
-          }
-          if (src[ny * w + nx] === targetVal) {
-            hit = true;
-            break;
-          }
+        if (isDilate) {
+          tmp[row + x] = sum > 0 ? 1 : 0;
+        } else {
+          const valid = x >= r && x + r < w;
+          tmp[row + x] = valid && sum === winSize ? 1 : 0;
         }
-        if (hit) {
-          out[row + x] = fillVal;
-        }
+        const leave = x - r;
+        const enter = x + r + 1;
+        if (leave >= 0) sum -= src[row + leave];
+        if (enter < w) sum += src[row + enter];
       }
     }
-    return out;
+
+    // Vertical pass: tmp -> dst
+    for (let x = 0; x < w; x += 1) {
+      let sum = 0;
+      for (let y = 0; y <= r && y < h; y += 1) {
+        sum += tmp[y * w + x];
+      }
+      for (let y = 0; y < h; y += 1) {
+        if (isDilate) {
+          dst[y * w + x] = sum > 0 ? 1 : 0;
+        } else {
+          const valid = y >= r && y + r < h;
+          dst[y * w + x] = valid && sum === winSize ? 1 : 0;
+        }
+        const leave = y - r;
+        const enter = y + r + 1;
+        if (leave >= 0) sum -= tmp[leave * w + x];
+        if (enter < h) sum += tmp[enter * w + x];
+      }
+    }
   }
 
   function findLeafCropBox(rgba, sw, sh) {
-    const fg = new Uint8Array(sw * sh);
-    for (let i = 0, p = 0; i < fg.length; i += 1, p += 4) {
+    const nPixels = sw * sh;
+    ensureScratchBuffers(nPixels);
+    const fg = fgBuf;
+
+    for (let i = 0, p = 0; i < nPixels; i += 1, p += 4) {
       const r = rgba[p];
       const g = rgba[p + 1];
       const b = rgba[p + 2];
 
       const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+      if (max <= 20) {
+        fg[i] = 0;
+        continue;
+      }
       const min = r < g ? (r < b ? r : b) : g < b ? g : b;
-      const v = max;
-      const s = max === 0 ? 0 : Math.round(((max - min) / max) * 255);
+      const s = ((max - min) * 255) / max;
+      if (s <= 22) {
+        fg[i] = 0;
+        continue;
+      }
 
       const lr = SRGB_LINEAR[r];
       const lg = SRGB_LINEAR[g];
@@ -111,27 +154,28 @@
       const fx = labF(x);
       const fy = labF(y);
       const fz = labF(z);
-      const aCh = Math.max(0, Math.min(255, Math.round(500 * (fx - fy) + 128)));
-      const bCh = Math.max(0, Math.min(255, Math.round(200 * (fy - fz) + 128)));
+      const aCh = Math.max(0, Math.min(255, (500 * (fx - fy) + 128.5) | 0));
+      const bCh = Math.max(0, Math.min(255, (200 * (fy - fz) + 128.5) | 0));
 
-      const green = aCh < 123 && s > 22 && v > 20;
-      const lesion = bCh > 138 && aCh < 136 && s > 42 && v > 25;
+      const green = aCh < 123;
+      const lesion = bCh > 138 && aCh < 136 && s > 42 && max > 25;
       fg[i] = green || lesion ? 1 : 0;
     }
 
-    // Morphological open (5x5) then close (15x15)
-    let mask = morphOp(fg, sw, sh, OFFSETS_OPEN, false);
-    mask = morphOp(mask, sw, sh, OFFSETS_OPEN, true);
-    mask = morphOp(mask, sw, sh, OFFSETS_CLOSE, true);
-    mask = morphOp(mask, sw, sh, OFFSETS_CLOSE, false);
+    // Morphological open (5x5) then close (15x15): fg -> out -> fg -> out -> fg
+    morphBox(fg, morphOutBuf, morphTmpBuf, sw, sh, 5, false);
+    morphBox(morphOutBuf, fg, morphTmpBuf, sw, sh, 5, true);
+    morphBox(fg, morphOutBuf, morphTmpBuf, sw, sh, 15, true);
+    morphBox(morphOutBuf, fg, morphTmpBuf, sw, sh, 15, false);
 
-    // 8-connected components on closed mask
-    const visited = new Uint8Array(sw * sh);
-    const queue = new Int32Array(sw * sh);
+    // 8-connected components on closed mask (in fg)
+    const visited = visitedBuf;
+    visited.fill(0, 0, nPixels);
+    const queue = queueBuf;
     const components = [];
 
-    for (let idx = 0; idx < mask.length; idx += 1) {
-      if (mask[idx] === 0 || visited[idx]) continue;
+    for (let idx = 0; idx < nPixels; idx += 1) {
+      if (fg[idx] === 0 || visited[idx]) continue;
       let head = 0;
       let tail = 0;
       queue[tail++] = idx;
@@ -156,12 +200,13 @@
         for (let dy = -1; dy <= 1; dy += 1) {
           const ny = cy + dy;
           if (ny < 0 || ny >= sh) continue;
+          const rowOff = ny * sw;
           for (let dx = -1; dx <= 1; dx += 1) {
             if (dx === 0 && dy === 0) continue;
             const nx = cx + dx;
             if (nx < 0 || nx >= sw) continue;
-            const nIdx = ny * sw + nx;
-            if (mask[nIdx] === 1 && !visited[nIdx]) {
+            const nIdx = rowOff + nx;
+            if (fg[nIdx] === 1 && !visited[nIdx]) {
               visited[nIdx] = 1;
               queue[tail++] = nIdx;
             }
@@ -173,7 +218,7 @@
     }
 
     if (components.length === 0) return null;
-    const minArea = 0.03 * sw * sh;
+    const minArea = 0.03 * nPixels;
     let kept = components.filter((c) => c.area >= minArea);
     if (kept.length === 0) {
       kept = [components.reduce((best, cur) => (cur.area > best.area ? cur : best), components[0])];
@@ -190,7 +235,7 @@
       if (c.maxY > y2) y2 = c.maxY;
     }
 
-    const boxAreaRatio = ((x2 - x1) * (y2 - y1)) / (sw * sh);
+    const boxAreaRatio = ((x2 - x1) * (y2 - y1)) / nPixels;
     if (boxAreaRatio < 0.12 || boxAreaRatio > 0.92) return null;
     return { x1, y1, x2, y2 };
   }
@@ -229,12 +274,14 @@
       const sw = Math.max(16, Math.round(w * scale));
       const sh = Math.max(16, Math.round(h * scale));
 
-      const smallCanvas = document.createElement("canvas");
-      smallCanvas.width = sw;
-      smallCanvas.height = sh;
-      const sCtx = smallCanvas.getContext("2d", { willReadFrequently: true });
-      sCtx.drawImage(drawable, 0, 0, sw, sh);
-      const rgba = sCtx.getImageData(0, 0, sw, sh).data;
+      if (!smallCanvas) {
+        smallCanvas = document.createElement("canvas");
+        smallCtx = smallCanvas.getContext("2d", { willReadFrequently: true });
+      }
+      if (smallCanvas.width !== sw) smallCanvas.width = sw;
+      if (smallCanvas.height !== sh) smallCanvas.height = sh;
+      smallCtx.drawImage(drawable, 0, 0, sw, sh);
+      const rgba = smallCtx.getImageData(0, 0, sw, sh).data;
 
       const box = findLeafCropBox(rgba, sw, sh);
       if (box) {
@@ -253,22 +300,23 @@
       }
     }
 
-    const modelCanvas = document.createElement("canvas");
-    modelCanvas.width = INPUT_SIZE;
-    modelCanvas.height = INPUT_SIZE;
-    const mCtx = modelCanvas.getContext("2d", { willReadFrequently: true });
-    mCtx.imageSmoothingEnabled = true;
-    mCtx.imageSmoothingQuality = "high";
-    mCtx.drawImage(drawable, sx, sy, cw, ch, 0, 0, INPUT_SIZE, INPUT_SIZE);
-
-    const pixels = mCtx.getImageData(0, 0, INPUT_SIZE, INPUT_SIZE).data;
-    const tensorData = new Float32Array(INPUT_SIZE * INPUT_SIZE * 3);
-    for (let i = 0, j = 0; i < pixels.length; i += 4, j += 3) {
-      tensorData[j] = pixels[i];
-      tensorData[j + 1] = pixels[i + 1];
-      tensorData[j + 2] = pixels[i + 2];
+    if (!modelCanvas) {
+      modelCanvas = document.createElement("canvas");
+      modelCanvas.width = INPUT_SIZE;
+      modelCanvas.height = INPUT_SIZE;
+      modelCtx = modelCanvas.getContext("2d", { willReadFrequently: true });
+      modelCtx.imageSmoothingEnabled = true;
+      modelCtx.imageSmoothingQuality = "high";
     }
-    return tensorData;
+    modelCtx.drawImage(drawable, sx, sy, cw, ch, 0, 0, INPUT_SIZE, INPUT_SIZE);
+
+    const pixels = modelCtx.getImageData(0, 0, INPUT_SIZE, INPUT_SIZE).data;
+    for (let i = 0, j = 0; i < pixels.length; i += 4, j += 3) {
+      sharedTensorData[j] = pixels[i];
+      sharedTensorData[j + 1] = pixels[i + 1];
+      sharedTensorData[j + 2] = pixels[i + 2];
+    }
+    return sharedTensorData;
   }
 
   let sessionPromise = null;

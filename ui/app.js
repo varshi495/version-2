@@ -101,7 +101,35 @@ const translations = {
     openMapLink: "Open results in Google Maps",
     chooseCrop: "Choose crop",
     selectedPhoto: "Photo selected",
-    removePhoto: "Remove photo"
+    removePhoto: "Remove photo",
+    weatherLabel: "SPRAY & MICROCLIMATE",
+    weatherTitle: "Weather & spray-window advisory",
+    weatherNotice: "Live Open-Meteo forecast for spray timing (wind & rain) and fungal humidity risk.",
+    weatherLocationLabel: "Location",
+    weatherUseGps: "Use device GPS (or pick a hub)",
+    weatherLoading: "Loading live weather forecast…",
+    weatherError: "Could not load weather right now. Pick a nearby hub or retry later.",
+    weatherGpsFallback: "GPS unavailable — showing Bengaluru hub. Choose your nearest hub above.",
+    weatherTemp: "Temp",
+    weatherHumidity: "Humidity",
+    weatherWind: "Wind",
+    weatherRainProb: "Rain chance",
+    sprayGood: "Good spray window",
+    sprayCaution: "Caution (wind/rain)",
+    sprayAvoid: "Avoid spraying",
+    weatherHighHumidityRisk: "High humidity ({humidity}%) increases fungal blight, blast, and mold spread. Inspect lower leaves.",
+    weatherNormalHumidityNote: "Moderate humidity ({humidity}%). Spray during calm morning or late-afternoon hours.",
+    mandiLabel: "MARKET & EXPERT HELP",
+    mandiTitle: "Mandi prices & KVK helpline",
+    mandiNotice: "Check official district mandi rates for Corn, Potato, Paddy, and Tomato, or call a government agronomist.",
+    kccTitle: "Kisan Call Center (Toll-Free)",
+    kccHours: "1800-180-1551 · Daily 6:00 AM – 10:00 PM",
+    kccCallNow: "Call 1800-180-1551",
+    agmarknetLink: "Agmarknet — Official daily Mandi prices by state & district",
+    enamLink: "e-NAM — Live electronic Mandi trade dashboard",
+    kvkDirectoryLink: "ICAR KVK Portal — Find your nearest Krishi Vigyan Kendra",
+    soilLabLink: "Soil Health Card — Locate soil testing laboratories",
+    mandiFootnote: "Verify local APMC rates and consult your district KVK before changing crop or treatment plans."
   },
   kn: {
     prototypeTag: "CNN ಸಕ್ರಿಯ",
@@ -205,7 +233,35 @@ const translations = {
     openMapLink: "Google Maps ನಲ್ಲಿ ಫಲಿತಾಂಶಗಳನ್ನು ತೆರೆಯಿರಿ",
     chooseCrop: "ಬೆಳೆ ಆಯ್ಕೆಮಾಡಿ",
     selectedPhoto: "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ",
-    removePhoto: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ"
+    removePhoto: "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
+    weatherLabel: "ಸಿಂಪಡಣೆ ಮತ್ತು ಹವಾಮಾನ",
+    weatherTitle: "ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಸಮಯ ಸಲಹೆ",
+    weatherNotice: "ಗಾಳಿ, ಮಳೆ ಮತ್ತು ತೇವಾಂಶದ ಅಪಾಯವನ್ನು ಪರಿಶೀಲಿಸಲು ಲೈವ್ Open-Meteo ಮುನ್ಸೂಚನೆ.",
+    weatherLocationLabel: "ಸ್ಥಳ",
+    weatherUseGps: "ಸಾಧನದ GPS ಬಳಸಿ (ಅಥವಾ ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ)",
+    weatherLoading: "ಲೈವ್ ಹವಾಮಾನ ಮುನ್ಸೂಚನೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+    weatherError: "ಈಗ ಹವಾಮಾನ ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಹತ್ತಿರದ ಕೇಂದ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    weatherGpsFallback: "GPS ಲಭ್ಯವಿಲ್ಲ — ಬೆಂಗಳೂರು ಕೇಂದ್ರ ತೋರಿಸಲಾಗುತ್ತಿದೆ. ಮೇಲಿನ ಪಟ್ಟಿಯಿಂದ ನಿಮ್ಮ ಹತ್ತಿರದ ಕೇಂದ್ರ ಆಯ್ಕೆಮಾಡಿ.",
+    weatherTemp: "ತಾಪಮಾನ",
+    weatherHumidity: "ತೇವಾಂಶ",
+    weatherWind: "ಗಾಳಿ",
+    weatherRainProb: "ಮಳೆ ಸಾಧ್ಯತೆ",
+    sprayGood: "ಸಿಂಪಡಣೆಗೆ ಉತ್ತಮ ಸಮಯ",
+    sprayCaution: "ಎಚ್ಚರಿಕೆ (ಗಾಳಿ/ಮಳೆ)",
+    sprayAvoid: "ಸಿಂಪಡಣೆ ಬೇಡ",
+    weatherHighHumidityRisk: "ಹೆಚ್ಚಿನ ತೇವಾಂಶ ({humidity}%) ಬ್ಲೈಟ್, ಬ್ಲಾಸ್ಟ್ ಮತ್ತು ಬೂಷ್ಟು ರೋಗ ಹರಡುವ ಅಪಾಯವನ್ನು ಹೆಚ್ಚಿಸುತ್ತದೆ. ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+    weatherNormalHumidityNote: "ಸಾಧಾರಣ ತೇವಾಂಶ ({humidity}%). ಗಾಳಿ ಕಡಿಮೆ ಇರುವ ಬೆಳಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ಸಿಂಪಡಿಸಿ.",
+    mandiLabel: "ಮಾರುಕಟ್ಟೆ ಮತ್ತು ತಜ್ಞರ ನೆರವು",
+    mandiTitle: "ಮಂಡಿ ದರಗಳು ಮತ್ತು KVK ಸಹಾಯವಾಣಿ",
+    mandiNotice: "ಮೆಕ್ಕೆಜೋಳ, ಆಲೂಗಡ್ಡೆ, ಭತ್ತ ಮತ್ತು ಟೊಮೇಟೊಗೆ ಅಧಿಕೃತ ಜಿಲ್ಲಾ ಮಂಡಿ ದರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಕೃಷಿ ತಜ್ಞರಿಗೆ ಕರೆ ಮಾಡಿ.",
+    kccTitle: "ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್ (ಉಚಿತ ಕರೆ)",
+    kccHours: "1800-180-1551 · ಪ್ರತಿದಿನ ಬೆಳಗ್ಗೆ 6:00 – ರಾತ್ರಿ 10:00",
+    kccCallNow: "1800-180-1551 ಕರೆ ಮಾಡಿ",
+    agmarknetLink: "Agmarknet — ರಾಜ್ಯ ಮತ್ತು ಜಿಲ್ಲಾವಾರು ಅಧಿಕೃತ ದೈನಂದಿನ ಮಂಡಿ ದರಗಳು",
+    enamLink: "e-NAM — ಲೈವ್ ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಮಂಡಿ ವ್ಯಾಪಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    kvkDirectoryLink: "ICAR KVK ಪೋರ್ಟಲ್ — ಹತ್ತಿರದ ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರವನ್ನು ಹುಡುಕಿ",
+    soilLabLink: "ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಕಾರ್ಡ್ — ಮಣ್ಣು ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯಗಳನ್ನು ಹುಡುಕಿ",
+    mandiFootnote: "ಬೆಳೆ ಅಥವಾ ಚಿಕಿತ್ಸೆ ಬದಲಾಯಿಸುವ ಮೊದಲು ಸ್ಥಳೀಯ APMC ದರಗಳು ಮತ್ತು ಜಿಲ್ಲಾ KVK ಸಲಹೆಯನ್ನು ದೃಢೀಕರಿಸಿ."
   },
   hi: {
     prototypeTag: "CNN लाइव",
@@ -309,7 +365,35 @@ const translations = {
     openMapLink: "Google Maps में परिणाम खोलें",
     chooseCrop: "फसल चुनें",
     selectedPhoto: "तस्वीर चुनी गई",
-    removePhoto: "तस्वीर हटाएँ"
+    removePhoto: "तस्वीर हटाएँ",
+    weatherLabel: "छिड़काव और मौसम",
+    weatherTitle: "मौसम और छिड़काव समय सलाह",
+    weatherNotice: "हवा, बारिश और फफूंद नमी जोखिम देखने के लिए लाइव Open-Meteo पूर्वानुमान।",
+    weatherLocationLabel: "स्थान",
+    weatherUseGps: "डिवाइस GPS उपयोग करें (या केंद्र चुनें)",
+    weatherLoading: "लाइव मौसम पूर्वानुमान लोड हो रहा है…",
+    weatherError: "अभी मौसम लोड नहीं हो सका। नज़दीकी केंद्र चुनें या बाद में प्रयास करें।",
+    weatherGpsFallback: "GPS उपलब्ध नहीं — बेंगलुरु केंद्र दिखाया जा रहा है। ऊपर से अपना नज़दीकी केंद्र चुनें।",
+    weatherTemp: "तापमान",
+    weatherHumidity: "नमी",
+    weatherWind: "हवा",
+    weatherRainProb: "बारिश की संभावना",
+    sprayGood: "छिड़काव के लिए अच्छा समय",
+    sprayCaution: "सावधानी (हवा/बारिश)",
+    sprayAvoid: "छिड़काव न करें",
+    weatherHighHumidityRisk: "अधिक नमी ({humidity}%) झुलसा, ब्लास्ट और फफूंद रोग फैला सकती है। निचली पत्तियाँ जाँचें।",
+    weatherNormalHumidityNote: "सामान्य नमी ({humidity}%)। शांत सुबह या देर शाम के समय छिड़काव करें।",
+    mandiLabel: "बाज़ार और विशेषज्ञ मदद",
+    mandiTitle: "मंडी भाव और KVK हेल्पलाइन",
+    mandiNotice: "मक्का, आलू, धान और टमाटर के आधिकारिक ज़िला मंडी भाव देखें या सरकारी कृषि विशेषज्ञ से बात करें।",
+    kccTitle: "किसान कॉल सेंटर (टोल-फ़्री)",
+    kccHours: "1800-180-1551 · रोज़ाना सुबह 6:00 – रात 10:00",
+    kccCallNow: "1800-180-1551 पर कॉल करें",
+    agmarknetLink: "Agmarknet — राज्य और ज़िलावार आधिकारिक दैनिक मंडी भाव",
+    enamLink: "e-NAM — लाइव इलेक्ट्रॉनिक मंडी व्यापार डैशबोर्ड",
+    kvkDirectoryLink: "ICAR KVK पोर्टल — अपना नज़दीकी कृषि विज्ञान केंद्र खोजें",
+    soilLabLink: "मृदा स्वास्थ्य कार्ड — मिट्टी जाँच प्रयोगशालाएँ खोजें",
+    mandiFootnote: "फसल या उपचार योजना बदलने से पहले स्थानीय APMC दरें और ज़िला KVK सलाह सत्यापित करें।"
   }
 };
 
@@ -760,7 +844,9 @@ const state = {
   modelStatus: "loading",
   inferenceBackend: "checking",
   lastResult: null,
-  storeStatusKey: null
+  storeStatusKey: null,
+  weatherData: null,
+  weatherStatusKey: null
 };
 const photoInput = document.querySelector("#leaf-photo");
 const uploadZone = document.querySelector("#upload-zone");
@@ -780,6 +866,12 @@ let historyErrorKey = null;
 const storeStatus = document.querySelector("#store-status");
 const storeMap = document.querySelector("#store-map");
 const mapExternalLink = document.querySelector("#map-external-link");
+const weatherHubSelect = document.querySelector("#weather-hub-select");
+const weatherStatus = document.querySelector("#weather-status");
+const weatherMetrics = document.querySelector("#weather-metrics");
+const weatherForecast = document.querySelector("#weather-forecast");
+const weatherRiskNote = document.querySelector("#weather-risk-note");
+const sprayBadge = document.querySelector("#spray-badge");
 const modelBanner = document.querySelector("#model-banner");
 const modelStatusTag = document.querySelector("#model-status-tag");
 const modelStatusText = document.querySelector("#model-status-text");
@@ -891,6 +983,8 @@ function renderLanguage() {
   updateButtonState();
   if (state.lastResult) renderAdvisory();
   if (state.storeStatusKey) setStoreStatus(state.storeStatusKey);
+  if (state.weatherStatusKey) setWeatherStatus(state.weatherStatusKey);
+  if (state.weatherData) renderWeatherAdvisory();
   renderDetectionHistory();
 }
 
@@ -1278,6 +1372,13 @@ function renderDetectionHistory() {
   historyList.replaceChildren();
   historyStatus.textContent = historyErrorKey ? text(historyErrorKey) : detectionHistory.length ? "" : text("historyEmpty");
 
+  const locale = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" }[state.language];
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short"
+  });
+  const fragment = document.createDocumentFragment();
+
   detectionHistory.forEach((entry) => {
     const item = document.createElement("li");
     item.className = "history-item";
@@ -1285,10 +1386,7 @@ function renderDetectionHistory() {
     heading.textContent = `${crops[entry.crop][state.language]} · ${conditions[entry.condition].name[state.language]}`;
     const date = document.createElement("time");
     date.dateTime = entry.createdAt;
-    date.textContent = new Intl.DateTimeFormat(
-      { en: "en-IN", kn: "kn-IN", hi: "hi-IN" }[state.language],
-      { dateStyle: "medium", timeStyle: "short" }
-    ).format(new Date(entry.createdAt));
+    date.textContent = dateFormatter.format(new Date(entry.createdAt));
     const badge = document.createElement("span");
     if (entry.source === "model") {
       badge.className = "history-model-badge";
@@ -1306,8 +1404,9 @@ function renderDetectionHistory() {
     } else {
       item.append(heading, date, badge);
     }
-    historyList.append(item);
+    fragment.append(item);
   });
+  historyList.append(fragment);
 }
 
 function loadDetectionHistory() {
@@ -1365,6 +1464,122 @@ document.querySelector("#clear-history").addEventListener("click", () => {
   }
 });
 
+function setWeatherStatus(key) {
+  state.weatherStatusKey = key;
+  if (!weatherStatus) return;
+  weatherStatus.textContent = key ? text(key) : "";
+  weatherStatus.hidden = !key;
+}
+
+function renderWeatherAdvisory() {
+  const data = state.weatherData;
+  if (!data || !weatherMetrics || !weatherForecast || !sprayBadge || !weatherRiskNote) return;
+
+  const cur = data.current || {};
+  const daily = data.daily || {};
+  const temp = typeof cur.temperature_2m === "number" ? Math.round(cur.temperature_2m) : "--";
+  const humidity = typeof cur.relative_humidity_2m === "number" ? Math.round(cur.relative_humidity_2m) : 0;
+  const wind = typeof cur.wind_speed_10m === "number" ? Math.round(cur.wind_speed_10m) : 0;
+  const precipNow = typeof cur.precipitation === "number" ? cur.precipitation : 0;
+  const todayRainProb = Array.isArray(daily.precipitation_probability_max)
+    ? Number(daily.precipitation_probability_max[0] || 0)
+    : 0;
+
+  let sprayStatusKey = "sprayGood";
+  let sprayClass = "is-good";
+  if (precipNow > 0.2 || todayRainProb > 55 || wind > 22) {
+    sprayStatusKey = "sprayAvoid";
+    sprayClass = "is-avoid";
+  } else if (todayRainProb >= 30 || wind >= 15) {
+    sprayStatusKey = "sprayCaution";
+    sprayClass = "is-caution";
+  }
+
+  sprayBadge.className = `spray-badge ${sprayClass}`;
+  sprayBadge.textContent = text(sprayStatusKey);
+  sprayBadge.hidden = false;
+
+  const metricsFrag = document.createDocumentFragment();
+  [
+    [text("weatherTemp"), `${temp}°C`],
+    [text("weatherHumidity"), `${humidity}%`],
+    [text("weatherWind"), `${wind} km/h`],
+    [text("weatherRainProb"), `${todayRainProb}%`]
+  ].forEach(([label, value]) => {
+    const box = document.createElement("div");
+    box.className = "weather-metric";
+    const span = document.createElement("span");
+    span.textContent = label;
+    const strong = document.createElement("strong");
+    strong.textContent = value;
+    box.append(span, strong);
+    metricsFrag.append(box);
+  });
+  weatherMetrics.replaceChildren(metricsFrag);
+  weatherMetrics.hidden = false;
+
+  if (Array.isArray(daily.time) && daily.time.length) {
+    const locale = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" }[state.language];
+    const dayFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    const fFrag = document.createDocumentFragment();
+    daily.time.slice(0, 3).forEach((isoDate, idx) => {
+      const dayEl = document.createElement("div");
+      dayEl.className = "weather-day";
+      const dLabel = document.createElement("span");
+      dLabel.textContent = dayFmt.format(new Date(`${isoDate}T00:00:00`));
+      const tMax = Math.round(daily.temperature_2m_max?.[idx] ?? 0);
+      const tMin = Math.round(daily.temperature_2m_min?.[idx] ?? 0);
+      const rProb = Math.round(daily.precipitation_probability_max?.[idx] ?? 0);
+      const dVals = document.createElement("strong");
+      dVals.textContent = `${tMin}–${tMax}°C · 💧${rProb}%`;
+      dayEl.append(dLabel, dVals);
+      fFrag.append(dayEl);
+    });
+    weatherForecast.replaceChildren(fFrag);
+    weatherForecast.hidden = false;
+  }
+
+  weatherRiskNote.textContent = formatTemplate(
+    text(humidity >= 80 ? "weatherHighHumidityRisk" : "weatherNormalHumidityNote"),
+    { humidity: String(humidity) }
+  );
+  weatherRiskNote.hidden = false;
+}
+
+async function fetchWeatherAdvisory(lat, lon, fallbackStatusKey = null) {
+  setWeatherStatus("weatherLoading");
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}` +
+    `&longitude=${encodeURIComponent(lon)}` +
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation" +
+    "&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min" +
+    "&timezone=auto&forecast_days=3";
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    state.weatherData = await response.json();
+    setWeatherStatus(fallbackStatusKey);
+    renderWeatherAdvisory();
+  } catch {
+    setWeatherStatus("weatherError");
+  }
+}
+
+if (weatherHubSelect) {
+  weatherHubSelect.addEventListener("change", () => {
+    const val = weatherHubSelect.value;
+    if (val === "gps") {
+      findNearbyStores();
+      return;
+    }
+    const [lat, lon] = val.split(",").map(Number);
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      fetchWeatherAdvisory(lat, lon, null);
+    }
+  });
+}
+
 function showStoreMap(query) {
   const encodedQuery = encodeURIComponent(query);
   storeMap.src = `https://www.google.com/maps?q=${encodedQuery}&output=embed`;
@@ -1378,12 +1593,19 @@ function showStoreMap(query) {
 function findNearbyStores() {
   if (!window.isSecureContext || !navigator.geolocation) {
     setStoreStatus("storeSecureContextError");
+    fetchWeatherAdvisory(12.9716, 77.5946, "weatherGpsFallback");
     return;
   }
   setStoreStatus("storeLocating");
   navigator.geolocation.getCurrentPosition(
-    ({ coords }) => showStoreMap(`${text("storeQuery")} ${coords.latitude},${coords.longitude}`),
-    () => { setStoreStatus("storeLocationError"); },
+    ({ coords }) => {
+      showStoreMap(`${text("storeQuery")} ${coords.latitude},${coords.longitude}`);
+      fetchWeatherAdvisory(coords.latitude, coords.longitude, null);
+    },
+    () => {
+      setStoreStatus("storeLocationError");
+      fetchWeatherAdvisory(12.9716, 77.5946, "weatherGpsFallback");
+    },
     { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 }
   );
 }

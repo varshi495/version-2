@@ -1,85 +1,72 @@
-# 🌿 Plant Disease Recognition & Kisan Lens
+# 🌿 Kisan Lens — Crop Health & Farmer Support
 
-A 22-class plant leaf disease classification system built with **TensorFlow/Keras** and integrated into **Kisan Lens**, a multilingual web UI (**English**, **ಕನ್ನಡ**, **हिन्दी**) for **Corn**, **Potato**, **Rice (Paddy)**, and **Tomato**.
+**Kisan Lens** is a multilingual (**English**, **ಕನ್ನಡ**, **हिन्दी**) 22-class plant leaf disease screening web application and farmer support toolkit for **Corn (Maize)**, **Potato**, **Rice (Paddy)**, and **Tomato**.
+
+It runs **100% locally in the browser** via **ONNX Runtime Web (WebAssembly)** for zero-backend static hosting (such as Vercel), and also includes a **local Python/Keras + Node.js server** option for desktop/LAN deployments.
 
 ---
 
 ## ✨ Key Features
 
-- **22-Class CNN Classifier (`trained_model.keras`):** Classifies 4 crops across healthy and diseased leaf classes with **95.94% validation accuracy** (macro F1: **0.96**) across 9,826 validation images.
-- **Kisan Lens Web App (`ui/`):**
-  - Upload a `JPG`, `PNG`, or `WebP` leaf photo (up to 10 MB) for local CNN inference (`POST /api/predict`).
-  - Displays top prediction, confidence score, top-3 candidate matches, and automatic crop detection.
-  - Full **English**, **Kannada**, and **Hindi** descriptions, symptoms, prevention, and management guidance for all 22 classes.
-  - Shows generic CIB&RC active-ingredient/formulation names where an exact crop-and-target match is recorded (never inventing unverified matches or doses), plus links to official DPPQS/CIB&RC portals.
-  - Stores detection history locally in the browser (`localStorage`) and includes a geolocation-based nearby agri-input store finder.
-  - Includes the **Government Scheme Navigator** (`ui/schemes.html`) for exploring national farmer support schemes (`PM-KISAN`, `PMFBY`, `KCC`, `Soil Health Card`, `PMKSY`) and `myScheme.gov.in`.
-- **Dual Server Support:** Run directly via Python (`ui/server.py`) or Node.js (`ui/server.js`, which auto-starts and proxies to the Python CNN worker).
+- **22-Class Leaf Disease Screening (`97.76%` Validation Accuracy):**
+  - Screens **Corn (4)**, **Potato (3)**, **Rice/Paddy (5)**, and **Tomato (10)** leaf photos (`JPG`, `PNG`, `WebP`, up to `10 MB`).
+  - Automatic **CIE Lab + HSV morphological leaf-region cropping** isolates the leaf and preserves yellow/brown necrotic lesions while rejecting neutral backgrounds.
+  - Displays top-1 prediction, confidence score, top-3 candidate matches, and optional crop-locked filtering.
+- **Dual Inference Architecture (Browser WASM + Local Keras):**
+  - **Browser Mode (`ui/browser_inference.js` + `ui/model/leaf_model.onnx`):** Runs `224×224` RGB inference directly in WebAssembly via `onnxruntime-web@1.20.1`—no leaf photos ever leave the user's device.
+  - **Local Server Mode (`ui/server.py` / `ui/server.js`):** Serves the UI and exposes `GET /api/health` and `POST /api/predict` backed by a compiled `@tf.function` Keras forward pass.
+- **Multilingual Agronomic Guidance (`EN` / `ಕನ್ನಡ` / `हिन्दी`):**
+  - Full condition-specific **symptoms, prevention, and management** guidance across all 22 classes.
+  - Displays generic **CIB&RC** active-ingredient/formulation names only where an exact crop-and-target match is verified (never inventing unverified doses or brands), with direct links to official DPPQS/CIB&RC portals.
+- **On-Device History & Nearby Store Finder:**
+  - Saves screening history locally in `localStorage` (up to 20 entries).
+  - Finds nearby agri-input and pesticide stores via browser geolocation + Google Maps.
+- **Government Scheme Navigator (`ui/schemes.html`):**
+  - Privacy-first, client-side guide to **PM-KISAN**, **PMFBY**, **Kisan Credit Card (KCC)**, **Soil Health Card**, **PMKSY**, and **myScheme.gov.in**—never collecting Aadhaar, bank details, or personal documents.
 
 ---
 
-## 📊 Dataset (`data/`)
+## 🎯 Supported 22 Classes & Validation Metrics
 
-The dataset contains **49,130** labeled leaf images split **80% train / 20% valid** across **22 classes**, plus **29** sample test images in `data/test/`:
+Evaluated across **10,318** validation samples in [`models/classification_report.json`](models/classification_report.json):
+- **Overall Accuracy:** `97.76%`
+- **Macro Average F1-Score:** `0.9767`
+- **Weighted Average F1-Score:** `0.9776`
 
-| Crop | Classes | Train | Valid | Total |
-|---|---:|---:|---:|---:|
-| **Corn (maize)** | 4 | 7,316 | 1,829 | 9,145 |
-| **Potato** | 3 | 5,702 | 1,426 | 7,128 |
-| **Rice (Paddy)** | 5 | 7,941 | 1,986 | 9,927 |
-| **Tomato** | 10 | 18,345 | 4,585 | 22,930 |
-| **Total** | **22** | **39,304** | **9,826** | **49,130** |
-
-### Supported 22 Classes
-- **Corn (maize):** `Cercospora_leaf_spot Gray_leaf_spot`, `Common_rust_`, `Northern_Leaf_Blight`, `healthy`
-- **Potato:** `Early_blight`, `Late_blight`, `healthy`
-- **Rice:** `Bacterialblight`, `Blast`, `Brownspot`, `Tungro`, `healthy` *(healthy Rice images sourced from `Project-AgML/rice_disease_classification_bangladesh` augmented split)*
-- **Tomato:** `Bacterial_spot`, `Early_blight`, `Late_blight`, `Leaf_Mold`, `Septoria_leaf_spot`, `Spider_mites Two-spotted_spider_mite`, `Target_Spot`, `Tomato_Yellow_Leaf_Curl_Virus`, `Tomato_mosaic_virus`, `healthy`
-
----
-
-## 🧠 Model Architecture & Results
-
-- **Framework:** TensorFlow `2.10.1` / Keras `Sequential`
-- **Input:** `(128, 128, 3)` RGB (`[0, 255]` pixel values, scaled internally via `Rescaling(1.0 / 255)`)
-- **Backbone:** 5 convolutional blocks (`32 → 64 → 128 → 256 → 512` filters), each using `Conv2D(same, relu)` → `BatchNormalization` → `Conv2D(valid, relu)` → `MaxPool2D(2×2)`
-- **Classifier Head:** `Dropout(0.25)` → `Flatten()` → `Dense(1500, relu)` → `Dropout(0.4)` → `Dense(22, softmax)`
-- **Parameters:** `7,822,714` total (`7,820,730` trainable, `1,984` non-trainable)
-- **Training Setup:** `Adam(learning_rate=0.0001)`, `categorical_crossentropy`, `10` epochs, batch size `32`
-
-### Performance (10 Epochs)
-- **Epoch 10 Training:** `loss = 0.0625`, `accuracy = 97.93%` (`model.evaluate` on training split: `loss = 0.0283`, `accuracy = 98.98%`)
-- **Validation (`9,826` images):** `val_loss = 0.1453`, `val_accuracy = 95.94%`, macro & weighted F1 = `0.96`
-- **Training history:** Saved in [`models/training_history.json`](models/training_history.json)
+| Crop | Classes | Class Identifiers |
+|---|---:|---|
+| **Corn (Maize)** | 4 | `Cercospora_leaf_spot Gray_leaf_spot`, `Common_rust_`, `Northern_Leaf_Blight`, `healthy` |
+| **Potato** | 3 | `Early_blight`, `Late_blight`, `healthy` |
+| **Rice (Paddy)** | 5 | `Bacterialblight`, `Blast`, `Brownspot`, `Tungro`, `healthy` |
+| **Tomato** | 10 | `Bacterial_spot`, `Early_blight`, `Late_blight`, `Leaf_Mold`, `Septoria_leaf_spot`, `Spider_mites Two-spotted_spider_mite`, `Target_Spot`, `Tomato_Yellow_Leaf_Curl_Virus`, `Tomato_mosaic_virus`, `healthy` |
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-d:\version 2
-├── data/
-│   ├── train/                        # 39,304 training images (22 classes)
-│   ├── valid/                        # 9,826 validation images (22 classes)
-│   └── test/                         # 29 sample test images
+version-2/
 ├── models/
-│   ├── trained_model.keras           # Trained 22-class Keras model
-│   ├── trained_model.h5              # HDF5 weights export
-│   └── training_history.json         # Epoch loss & accuracy log
+│   └── classification_report.json    # Per-class precision, recall, F1 & support (22 classes)
 ├── notebooks/
-│   ├── train_plant_diesease.ipynb    # Model building, training & evaluation
-│   └── test_plant_disease.ipynb      # Single-image OpenCV/Keras test notebook
+│   ├── train_plant_diesease.ipynb    # Model training & evaluation notebook
+│   └── test_plant_disease.ipynb      # Single-image inference testing notebook
 ├── ui/
-│   ├── server.py                     # Python static + /api/predict inference server
-│   ├── server.js                     # Node.js server with Python CNN worker proxy
 │   ├── index.html                    # Kisan Lens leaf screening page
 │   ├── schemes.html                  # Government Scheme Navigator page
-│   ├── app.js                        # 22-class multilingual UI & inference client
-│   ├── schemes.js                    # Scheme navigator logic & translations
-│   ├── styles.css                    # Shared responsive styling
-│   └── README.md                     # UI-specific notes
-├── .gitignore
-├── requirements.txt
+│   ├── styles.css                    # Shared responsive stylesheet
+│   ├── app.js                        # Multilingual UI, 22-class guides, CIB&RC table & history
+│   ├── browser_inference.js          # In-browser ONNX Runtime Web inference + Lab/HSV cropper
+│   ├── schemes.js                    # Client-side scheme navigator logic & translations
+│   ├── server.py                     # Python static + /api/predict Keras inference server
+│   ├── server.js                     # Node.js static server + keep-alive Python worker proxy
+│   ├── leaf_preprocess.py            # OpenCV CIE Lab/HSV leaf background trimmer
+│   ├── README.md                     # UI-specific notes
+│   └── model/
+│       └── leaf_model.onnx           # 22-class ONNX model for WebAssembly browser inference
+├── vercel.json                       # Vercel static deployment config (outputDirectory: "ui")
+├── .vercelignore                     # Excludes notebooks, backend scripts & git files from Vercel
+├── requirements.txt                  # Python ML & local server dependencies
 └── README.md
 ```
 
@@ -87,59 +74,63 @@ d:\version 2
 
 ## 🚀 Getting Started
 
-### 1. Environment Setup (Python 3.10)
+### Option 1 — Static / Browser-Only Mode (Zero Python Required)
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+Ideal for Vercel deployment or lightweight local testing using the bundled `ui/model/leaf_model.onnx` WebAssembly model:
+
+```bash
+python3 -m http.server 8000 --directory ui
 ```
 
-> **Note on OpenCV (`cv2`):** [`notebooks/test_plant_disease.ipynb`](notebooks/test_plant_disease.ipynb) uses `cv2` alongside `tensorflow==2.10.1` and `numpy==1.23.5`. If installing OpenCV manually, pin `numpy==1.23.5` (e.g., `pip install "opencv-python==4.11.0.86" "numpy==1.23.5"`) so `numpy` is not upgraded to `2.x`.
+Open **`http://localhost:8000`** in your browser. The app automatically detects that `/api/health` is absent and warms up the in-browser ONNX Runtime Web session.
 
-### 2. Start the Web App (Kisan Lens)
+### Option 2 — Local Python Server (Keras Backend)
 
-**Option A — Python server (recommended, single process):**
+1. **Create and activate a virtual environment (Python 3.10+):**
 
-```powershell
-.\.venv\Scripts\python.exe ui\server.py
-```
+   ```bash
+   python -m venv .venv
+   # Windows PowerShell:
+   .\.venv\Scripts\Activate.ps1
+   # Linux / macOS:
+   source .venv/bin/activate
 
-**Option B — Node.js server (auto-starts the Python CNN worker on port `8001`):**
+   pip install -r requirements.txt
+   ```
 
-```powershell
+2. **Place your trained Keras model** at `models/trained_model.keras` (git-ignored due to size; or pass `--model /path/to/model.keras`).
+
+3. **Start the server:**
+
+   ```bash
+   python ui/server.py
+   ```
+
+   Open **`http://localhost:8000`** in your browser (`Ctrl+C` to stop).
+
+### Option 3 — Node.js Proxy Server
+
+Starts the static UI on port `8000` and auto-spawns `ui/server.py --api-only` on port `8001` with HTTP keep-alive proxying:
+
+```bash
 cd ui
 node server.js
 ```
 
-Open **`http://localhost:8000`** in your browser (`Ctrl+C` to stop).
-
-### 3. Run Training or Test Notebooks
-
-Open [`notebooks/train_plant_diesease.ipynb`](notebooks/train_plant_diesease.ipynb) or [`notebooks/test_plant_disease.ipynb`](notebooks/test_plant_disease.ipynb) in VS Code or Jupyter using the `.venv` kernel. Both notebooks auto-resolve `data/` and `models/` relative to the repository root.
-
-### 4. Rebuild and Run the External 22-Class Test Set
-
-The external test set contains two attributed images per class from PlantVillage and
-public rice disease datasets:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\build_external_test_dataset.py
-.\.venv\Scripts\python.exe ui\server.py
-```
-
-In a second terminal:
-
-```powershell
-.\.venv\Scripts\python.exe scripts\test_external_dataset.py
-```
-
-Results are written to `data/test_external/test_report.json` and
-`data/test_external/test_report.csv`. The dataset manifest records each source URL,
-license, and source identifier.
+> **Note on Geolocation:** Browser geolocation for the nearby agri-input store finder requires **HTTPS** or **`localhost`** (plain HTTP LAN IP addresses are blocked by browser security policies).
 
 ---
 
-## ⚠️ Disclaimer
+## ☁️ Deploying to Vercel
 
-Model predictions are automated visual screening guidance and are not a substitute for professional agronomic diagnosis. Confirm symptoms with a local KVK or agriculture officer and verify registered product labels before applying any treatment.
+This repository is preconfigured for zero-build static deployment on Vercel via [`vercel.json`](vercel.json) and [`.vercelignore`](.vercelignore):
+
+- **Output Directory:** `ui/`
+- **Model Caching:** `/model/(.*)` is served with `Cache-Control: public, max-age=31536000, immutable` so `leaf_model.onnx` is cached after the first visit.
+- **Inference:** Automatically runs client-side in WebAssembly with no serverless function timeouts or cold starts.
+
+---
+
+## ⚠️ Agronomic & Clinical Disclaimer
+
+Model predictions are **automated visual screening guidance only** and are **not a substitute for professional agronomic diagnosis**. Always confirm symptoms with a local **Krishi Vigyan Kendra (KVK)** or agriculture officer and verify registered product labels and local restrictions before applying any treatment.

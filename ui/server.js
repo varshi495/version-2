@@ -14,6 +14,7 @@ const contentTypes = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".onnx": "application/octet-stream",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".png": "image/png",
@@ -21,6 +22,7 @@ const contentTypes = {
   ".jpeg": "image/jpeg"
 };
 
+const apiAgent = new http.Agent({ keepAlive: true, maxSockets: 8 });
 let apiProcess = null;
 
 function resolvePythonExecutable() {
@@ -34,7 +36,7 @@ function resolvePythonExecutable() {
 function checkApiHealth() {
   return new Promise((resolve) => {
     const req = http.get(
-      { host: apiHost, port: apiPort, path: "/api/health", timeout: 1200 },
+      { host: apiHost, port: apiPort, path: "/api/health", agent: apiAgent, timeout: 1200 },
       (res) => {
         res.resume();
         resolve(res.statusCode === 200);
@@ -80,6 +82,7 @@ function proxyApiRequest(request, response, pathname) {
       port: apiPort,
       path: pathname,
       method: request.method,
+      agent: apiAgent,
       headers: {
         ...request.headers,
         host: `${apiHost}:${apiPort}`
@@ -154,8 +157,12 @@ const server = http.createServer((request, response) => {
       return;
     }
 
+    const cacheControl = pathname.startsWith("/model/")
+      ? "public, max-age=31536000, immutable"
+      : "no-store";
+
     response.writeHead(200, {
-      "Cache-Control": "no-store",
+      "Cache-Control": cacheControl,
       "Content-Length": stats.size,
       "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream"
     });
